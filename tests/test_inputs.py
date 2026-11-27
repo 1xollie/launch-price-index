@@ -99,3 +99,10 @@ def test_ledger_integrity():
             assert r["quote"], r["obs_id"]
         else:
             assert r["status_reason"], r["obs_id"]
+
+
+def test_duplicate_submission_rejected():
+    row, _, errs = build_row(parse_issue(FORM), [], VEH, "t")
+    assert not errs
+    _, _, errs2 = build_row(parse_issue(FORM), [row], VEH, "t")
+    assert any("already in the ledger" in e for e in errs2)

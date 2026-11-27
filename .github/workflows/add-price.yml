@@ -4,7 +4,7 @@ name: Add a price
 # submissions from anyone else are ignored and left open for review.
 on:
   issues:
-    types: [opened, edited, labeled]
+    types: [opened, edited]
 
 permissions:
   contents: write
@@ -23,8 +23,8 @@ jobs:
       github.event.issue.state == 'open'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip

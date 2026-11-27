@@ -116,6 +116,10 @@ def build_row(f: dict, rows: list[dict], vehicles: list[dict], added_by: str) ->
                            "gcat_lv_type": r["vehicle"]}
         else:
             errs.append(f"'{r['vehicle']}' is a new vehicle: please give its LEO capacity and a source for it")
+    key = ("provider", "vehicle", "service", "orbit", "price_date", "source_url", "launch_price", "block_price",
+           "per_kg_price", "bundle_total", "government", "tier")
+    if any(x.get("status") == "active" and all((x.get(k) or "") == (r.get(k) or "") for k in key) for x in rows):
+        errs.append("this exact observation is already in the ledger")
     if r["bundle_total"]:
         r["notes"] = (r["notes"] + " Multi-launch bundle: split evenly per launch.").strip()
     # --- id
