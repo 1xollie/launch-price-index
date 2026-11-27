@@ -8,7 +8,7 @@
 3. Outliers beyond 3 MAD are flagged for review, never removed.
 4. Fewer than 3 tier 1-2 inputs -> fall back to the next tier. If no lower tier exists, print from the
    available tier 1-2 inputs, flagged low_n (v0.2). Nothing -> carry the last value forward,
-   marked insufficient_data.
+   marked insufficient_data, unless one of its inputs has been withdrawn (v0.3).
 5. Round rideshare to 100 USD/kg and dedicated to 0.5M USD.
 """
 from __future__ import annotations
@@ -174,16 +174,24 @@ def compute_print(obs: list, on: dt.date, metric: Callable, calc: dict) -> dict 
 
 
 def run_series(obs: list, dates: list[dt.date], metric: Callable, calc: dict, step: float) -> list[dict]:
-    """Weekly prints for one series/metric over `dates`, with tier fallback and carry-forward."""
+    """Weekly prints for one series/metric over `dates`, with tier fallback and carry-forward.
+    A value is never carried forward once any of its inputs has been withdrawn by the provider (v0.3)."""
+    by_id = {o.id: o for o in obs}
     out, last = [], None
     for on in dates:
         p = compute_print(obs, on, metric, calc)
         if p is None:
-            rec = {"date": on, "status": "insufficient_data", "value_raw": last["value_raw"] if last else None,
-                   "tier_pool": last["tier_pool"] if last else None, "tier_best": last["tier_best"] if last else None,
+            withdrawn = bool(last) and any(by_id[i].valid_to and by_id[i].valid_to <= on
+                                           for i in last["input_ids"] if i in by_id)
+            carry = last if (last and not withdrawn) else None
+            rec = {"date": on, "status": "insufficient_data",
+                   "value_raw": carry["value_raw"] if carry else None,
+                   "tier_pool": carry["tier_pool"] if carry else None,
+                   "tier_best": carry["tier_best"] if carry else None,
                    "n_inputs": 0, "n_contributors": 0, "input_ids": [], "confidential_ids": [],
-                   "n_private_contributors": 0, "contributors": [], "cap_infeasible": False, "flags": [],
-                   "stale_ids": [], "outliers": [], "carried_from": last["date"] if last else None}
+                   "n_private_contributors": 0, "contributors": [], "cap_infeasible": False,
+                   "flags": ["withdrawn_not_carried"] if withdrawn else [],
+                   "stale_ids": [], "outliers": [], "carried_from": carry["date"] if carry else None}
         else:
             rec = {"date": on, "status": "ok", "carried_from": None, **p}
         rec["value"] = round_to(rec["value_raw"], step)

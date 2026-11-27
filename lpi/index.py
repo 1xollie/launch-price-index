@@ -107,27 +107,33 @@ def compute(cfg: dict, as_of: dt.date | None = None, rows=None, vehicles=None, f
         bases[s] = r["value"] if r and r["status"] == "ok" else None
         bases_real[s] = r["real_value"] if r and r["status"] == "ok" else None
     composite = []
+    max_carry = dt.timedelta(weeks=comp.get("max_carry_weeks", 13))
     for i, on in enumerate(dates):
-        num_, num_r, stat, real_ok = 0.0, 0.0, {}, True
-        complete = bi is not None and i >= bi and all(bases.values())
-        for s, w in comp["weights"].items():
+        stat, live = {}, []
+        for s in comp["weights"]:
             r = hl[s][i]
             stat[s] = r["status"] if r["value"] is not None else "no_value"
-            if complete and r["value"] is not None:
-                num_ += w * 100.0 * r["value"] / bases[s]
-                if bases_real[s] and r["real_value"] is not None:
-                    num_r += w * 100.0 * r["real_value"] / bases_real[s]
-                else:
-                    real_ok = False
-            else:
-                complete = False
-        tw = sum(comp["weights"].values())
+            fresh = r["status"] == "ok" or (r["status"] == "insufficient_data" and r.get("carried_from")
+                                            and on - r["carried_from"] <= max_carry)
+            if r["value"] is not None and fresh and bases[s]:
+                live.append(s)
+        started = bi is not None and i >= bi and all(bases.values())
+        value = real = None
+        if started and live:
+            tw = sum(comp["weights"][s] for s in live)
+            value = round(sum(comp["weights"][s] * 100.0 * hl[s][i]["value"] / bases[s] for s in live) / tw, 1)
+            if all(bases_real[s] and hl[s][i]["real_value"] is not None for s in live):
+                real = round(sum(comp["weights"][s] * 100.0 * hl[s][i]["real_value"] / bases_real[s]
+                                 for s in live) / tw, 1)
+        reweighted = started and live and len(live) < len(comp["weights"])
+        flags = (["reweighted"] if reweighted else []) + (
+            ["contains_carried"] if started and any(hl[s][i]["status"] != "ok" for s in live) else [])
         composite.append({
-            "date": on,
-            "value": round(num_ / tw, 1) if complete else None,
-            "real_value": round(num_r / tw, 1) if complete and real_ok else None,
-            "status": ("ok" if all(v == "ok" for v in stat.values()) else "contains_carried")
-                      if complete else ("before_base" if bi is not None and i < bi else "insufficient_data"),
+            "date": on, "value": value, "real_value": real,
+            "status": ("ok" if value is not None else
+                       ("before_base" if bi is not None and i < bi else "insufficient_data")),
+            "flags": " ".join(flags),
+            "live_segments": " ".join(live) if started else "",
             "segment_status": " ".join(f"{k}:{v}" for k, v in stat.items()),
             "data_label": "live" if on >= live_from else "reconstructed",
         })
@@ -135,6 +141,11 @@ def compute(cfg: dict, as_of: dt.date | None = None, rows=None, vehicles=None, f
     # ---------------- review queue ----------------
     review = []
     seen = {}
+    rw = [c for c in composite if "reweighted" in c["flags"]]
+    if rw:
+        review.append({"type": "composite_reweighted", "series": "LPI-COMP", "metric": "", "obs_id": "",
+                       "first_week": rw[0]["date"], "last_week": rw[-1]["date"],
+                       "detail": f"{len(rw)} weeks reweighted across live segments (latest: {rw[-1]['live_segments']})"})
     if first_full != base_date:
         review.append({"type": "composite_base_check", "series": "LPI-COMP", "metric": "", "obs_id": "",
                        "first_week": base_date, "last_week": first_full or "",
@@ -163,7 +174,8 @@ def compute(cfg: dict, as_of: dt.date | None = None, rows=None, vehicles=None, f
         for flag, label in (("stale", "uses a tier 3/4 price unseen for over 12 months"),
                             ("low_n", "printed from fewer than 3 tier 1-2 inputs (no lower tier)"),
                             ("lt4_contributors", "fewer than 4 contributors: equal weights, 25% cap cannot bind"),
-                            ("suppressed_confidential", "withheld: private inputs from too few contributors")):
+                            ("suppressed_confidential", "withheld: private inputs from too few contributors"),
+                            ("withdrawn_not_carried", "no value: last print's input was withdrawn, so not carried forward")):
             hit = [r for r in recs if flag in (r.get("flags") or [])]
             if hit:
                 ids = sorted({i for r in hit for i in (r.get("stale_ids") or [])}) if flag == "stale" else []
@@ -194,7 +206,7 @@ def write_outputs(cfg: dict, res: dict) -> None:
                      "value_raw": "" if r["value_raw"] is None else round(r["value_raw"], 2)})
     write_csv(OUT / "prints.csv", rows, PRINT_COLS)
     write_csv(OUT / "composite.csv", res["composite"],
-              ["date", "value", "real_value", "status", "data_label", "segment_status"])
+              ["date", "value", "real_value", "status", "flags", "live_segments", "data_label", "segment_status"])
     write_csv(OUT / "review_queue.csv", res["review"],
               ["type", "series", "metric", "obs_id", "first_week", "last_week", "detail"])
     norm = []

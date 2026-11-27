@@ -1,14 +1,16 @@
 {
   "as_of": "2026-11-27",
   "print_date": "2026-11-23",
-  "methodology_version": "0.2",
+  "methodology_version": "0.3",
   "composite_base_week": "2023-08-14",
   "composite": {
     "date": "2026-11-23",
-    "value": 115.4,
+    "value": 97.1,
     "real_value": null,
-    "status": "contains_carried",
-    "segment_status": "RS-SSO:ok RS-MID:insufficient_data DED-S:insufficient_data DED-M:ok",
+    "status": "ok",
+    "flags": "reweighted",
+    "live_segments": "RS-SSO DED-S DED-M",
+    "segment_status": "RS-SSO:ok RS-MID:insufficient_data DED-S:ok DED-M:ok",
     "data_label": "reconstructed"
   },
   "series": {
@@ -45,17 +47,21 @@
       "metric": "usd_per_kg_100"
     },
     "DED-S": {
-      "value": 19000000,
+      "value": 8500000,
       "real_value": null,
       "unit": "USD",
-      "status": "insufficient_data",
+      "status": "ok",
       "data_label": "reconstructed, tier 3",
       "tier_pool": "3",
-      "n_inputs": 0,
-      "n_contributors": 0,
-      "carried_from": "2026-08-31",
-      "flags": [],
-      "input_ids": [],
+      "n_inputs": 1,
+      "n_contributors": 1,
+      "carried_from": null,
+      "flags": [
+        "lt4_contributors"
+      ],
+      "input_ids": [
+        "RKL-ELE-20260507"
+      ],
       "metric": "usd_per_launch"
     },
     "DED-M": {

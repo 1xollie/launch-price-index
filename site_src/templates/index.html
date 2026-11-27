@@ -6,11 +6,12 @@
     <h1>{{ cfg.composite.name }}</h1>
     <p class="hero-num">{% if comp.value is not none %}{{ "%.1f"|format(comp.value) }}{% else %}—{% endif %}<span class="unit">100 = week of {{ base_date }}</span></p>
     <p class="muted">Fixed equal weights{% if cfg.composite.weights_provisional %} (provisional){% endif %}, rebased to 100 in the week of {{ base_date }}, the first week in which all four segments print. <a href="methodology.html#composite">How the composite works</a>.</p>
-    {% if comp.status == "contains_carried" %}<p class="note">This week includes a segment carried forward for insufficient data ({{ comp.segment_status|replace(":", ": ")|replace("_", " ") }}).</p>{% endif %}
+    {% if "reweighted" in comp.flags %}<p class="note"><strong>Reweighted.</strong> Live segments this week: {{ comp.live_segments|replace(" ", ", ") }}. A segment with no value, or carried forward for more than {{ cfg.composite.max_carry_weeks }} weeks, drops out and the fixed weights are renormalised across the rest.</p>
+    {% elif "contains_carried" in comp.flags %}<p class="note">Includes a segment carried forward for insufficient data (within {{ cfg.composite.max_carry_weeks }} weeks).</p>{% endif %}
   </div>
 </section>
 <section class="card chart-card">
-  <div class="chart-head"><h2>Composite, weekly</h2><p class="muted">Index level, nominal USD basis</p></div>
+  <div class="chart-head"><h2>Composite, weekly</h2><p class="muted">Index level, nominal USD basis. Dashed: reweighted (fewer than four live segments).</p></div>
   <div class="chart-wrap">{{ comp_chart|safe }}<div class="tooltip" hidden></div></div>
 </section>
 

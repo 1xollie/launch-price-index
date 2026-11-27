@@ -49,7 +49,8 @@ def tier_label(pool):
 
 
 FLAG_TEXT = {"low_n": "low n (<3 tier 1–2)", "stale": "stale input (>12 months unseen)",
-             "lt4_contributors": "<4 contributors, equal weights", "suppressed_confidential": "withheld"}
+             "lt4_contributors": "<4 contributors, equal weights", "suppressed_confidential": "withheld",
+             "withdrawn_not_carried": "withdrawn price, not carried"}
 
 
 def flagtext(f):
@@ -176,7 +177,7 @@ def build(cfg: dict, res: dict) -> None:
                       "gov": s.endswith("-GOV"), "base": res["bases"].get(s)})
 
     comp = res["composite"]
-    comp_pts = [(c["date"], c["value"], "ok" if c["status"] == "ok" else "cf", None) for c in comp
+    comp_pts = [(c["date"], c["value"], "cf" if "reweighted" in (c.get("flags") or "") else "ok", None) for c in comp
                 if res["base_date"] and c["date"] >= res["base_date"]]
     common = dict(cfg=cfg, print_date=print_date, base_date=res["base_date"], as_of=res["as_of"], last_run=last_run,
                   scraper_failures=[r for r in latest_log if r["status"] == "failed"],
@@ -205,7 +206,10 @@ def build(cfg: dict, res: dict) -> None:
             inputs.append({"id": i, "row": obs_rows[i], "usd": o.usd.get(m), "native": fmt_native(obs_rows[i])})
         pts = [(r["date"], r["value"], r["status"], r["tier_pool"]) for r in recs]
         table = list(reversed(recs))[:104]
+        lt4_weeks = sum(1 for r in recs if "lt4_contributors" in (r.get("flags") or []))
+        n_printed = sum(1 for r in recs if r["status"] == "ok")
         render("series.html", f"series/{s}.html", c=c, others=others, inputs=inputs, table=table, n_conf=n_conf,
+               lt4_weeks=lt4_weeks, n_printed=n_printed,
                chart=chart_svg(pts, c["unit"], f"chart-{s}"), metric_label=metrics[m][0])
 
     groups = {"used": [], "outside": [], "excluded": []}

@@ -32,3 +32,5 @@ X-PSLV-20260130,excluded,,,"A range ($21M-$31M), not a point price; using a midp
 X-NSE-2023-1.3M,excluded,,,"Contradicted by SpaceX's own 2023 pages ($275k/50 kg + $5.5k/kg) and its price menu (2023: $5,500/kg); SpaceNews (Aug 2023) also gives $5,500/kg.",,,,,,,,
 X-PAYLOAD-20230301,excluded,,,"Conflicts with SpaceX's own page and price menu for 2023 ($5,500/kg). Probably the rate for later launch years (SpaceX prices rise $500/kg per year unless paid in full at signature); not used until confirmed.",,,,,,,,
 X-NSF-BANDWAGON5-20261127,excluded,,,"Aggregator text with no source cited (fails tier 3 attribution), and contradicted on the same day by SpaceX's own estimator for the mid-inclination (LEO) class: $350,000 for 50 kg (SPX-RS-MID-20261127). $300,000 for 50 kg was SpaceX's 2024 rate.",,,,,,,,
+RKL-ELE-20260507,active,DED-S,Y,,1.0,2026-05-07,,,,8500000.0,28333.33,
+X-RKL-10Q-20260331,excluded,,,"Average transaction price across all Rocket Lab launch contracts, including suborbital HASTE and government missions: mixes the government series and services outside orbital launch, so it can't be used as a commercial DED-S price. Kept as corroboration.",,,,,,,,

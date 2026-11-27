@@ -233,14 +233,23 @@ class TestFallback:
 # ------------------------------------------------------------------ insufficient data
 class TestInsufficientData:
     def test_carry_forward_and_flag(self):
-        rows = [obs_row("A", provider="A", launch_price=10_000_000, price_date="2026-01-05", valid_to="2026-02-02")]
-        recs = run_series(load(rows), mondays(D(2025, 12, 29), D(2026, 2, 16)), usd, CALC, 500_000)
+        # input goes stale-excluded (not withdrawn): last value carried, flagged insufficient_data
+        rows = [obs_row("A", provider="A", launch_price=10_000_000, price_date="2024-01-01")]
+        recs = run_series(load(rows), mondays(D(2023, 12, 25), D(2026, 1, 12)), usd, CALC, 500_000)
         by = {r["date"]: r for r in recs}
-        assert by[D(2025, 12, 29)]["status"] == "insufficient_data" and by[D(2025, 12, 29)]["value"] is None
-        assert by[D(2026, 1, 5)]["status"] == "ok" and by[D(2026, 1, 5)]["value"] == 10_000_000
-        cf = by[D(2026, 2, 16)]
+        assert by[D(2023, 12, 25)]["status"] == "insufficient_data" and by[D(2023, 12, 25)]["value"] is None
+        assert by[D(2024, 1, 1)]["status"] == "ok" and by[D(2024, 1, 1)]["value"] == 10_000_000
+        cf = by[D(2026, 1, 12)]
         assert cf["status"] == "insufficient_data" and cf["value"] == 10_000_000
-        assert cf["carried_from"] == D(2026, 1, 26) and cf["n_inputs"] == 0
+        assert cf["carried_from"] == D(2025, 12, 29) and cf["n_inputs"] == 0
+
+    def test_withdrawn_price_is_not_carried_forward(self):
+        rows = [obs_row("A", provider="A", launch_price=10_000_000, price_date="2026-01-05", valid_to="2026-02-02")]
+        recs = run_series(load(rows), mondays(D(2026, 1, 5), D(2026, 2, 16)), usd, CALC, 500_000)
+        by = {r["date"]: r for r in recs}
+        assert by[D(2026, 1, 26)]["value"] == 10_000_000
+        w = by[D(2026, 2, 16)]
+        assert w["value"] is None and w["carried_from"] is None and "withdrawn_not_carried" in w["flags"]
 
     def test_single_tier1_with_no_lower_tier_prints_low_n(self):
         # v0.2: no tier 3/4 exists -> print from the 1-2 available tier 1-2 inputs, flagged low_n
@@ -371,3 +380,37 @@ class TestConfidentiality:
         ix.write_outputs(CFG, res)
         text = "".join(f.read_text() for f in tmp_path.iterdir())
         assert "CONF-" not in text and "confidential" in text
+
+
+# ------------------------------------------------------------------ v0.3: composite reweighting
+def test_composite_drops_segment_carried_over_13_weeks():
+    rows = [obs_row("ss", service="rideshare", orbit="SSO", launch_price="", per_kg_price=5000, price_date="2026-01-05"),
+            obs_row("ss2", service="rideshare", orbit="SSO", launch_price="", per_kg_price=6000, price_date="2026-02-02"),
+            obs_row("mi", service="rideshare", orbit="MID", launch_price="", per_kg_price=6000, price_date="2026-01-05"),
+            obs_row("dm", vehicle="M", launch_price=50_000_000, price_date="2026-01-05"),
+            # DED-S: one price, withdrawn after 2 weeks -> no value -> drops out at once
+            obs_row("ds", launch_price=10_000_000, price_date="2026-01-05", valid_to="2026-01-19")]
+    cfg = {**CFG, "composite": {**CFG["composite"], "base_week": "auto"}}
+    res = compute(cfg, as_of=D(2026, 2, 9), rows=rows, vehicles=VEH, fx=FX_FIXTURE, cpi=CPI([]), util=Utilisation([]))
+    comp = {c["date"]: c for c in res["composite"]}
+    assert comp[D(2026, 1, 5)]["value"] == 100.0 and comp[D(2026, 1, 5)]["flags"] == ""
+    c = comp[D(2026, 2, 2)]
+    assert "reweighted" in c["flags"] and c["live_segments"] == "RS-SSO RS-MID DED-M"
+    # RS-SSO 120, RS-MID 100, DED-M 100 reweighted equally -> 106.7
+    assert c["value"] == 106.7
+
+
+def test_composite_keeps_carried_segment_up_to_13_weeks_then_drops():
+    rows = [obs_row("ss", service="rideshare", orbit="SSO", launch_price="", per_kg_price=5000, price_date="2024-01-01"),
+            obs_row("ss2", service="rideshare", orbit="SSO", launch_price="", per_kg_price=5000, price_date="2026-01-05"),
+            obs_row("mi", service="rideshare", orbit="MID", launch_price="", per_kg_price=6000, price_date="2024-01-01",
+                    seen_dates="2025-01-01"),
+            obs_row("ds", launch_price=10_000_000, price_date="2024-01-01", seen_dates="2026-01-05"),
+            obs_row("dm", vehicle="M", launch_price=50_000_000, price_date="2024-01-01", seen_dates="2026-01-05")]
+    cfg = {**CFG, "composite": {**CFG["composite"], "base_week": "auto"}}
+    res = compute(cfg, as_of=D(2027, 6, 7), rows=rows, vehicles=VEH, fx=FX_FIXTURE, cpi=CPI([]), util=Utilisation([]))
+    comp = {c["date"]: c for c in res["composite"]}
+    # RS-MID last seen 2025-01-01 -> excluded after 2027-01-01 -> carried from 2026-12-28
+    assert "RS-MID" in comp[D(2027, 3, 29)]["live_segments"]          # 13 weeks carried: still live
+    assert "RS-MID" not in comp[D(2027, 4, 5)]["live_segments"]       # 14 weeks: dropped
+    assert "reweighted" in comp[D(2027, 4, 5)]["flags"]

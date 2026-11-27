@@ -1,6 +1,6 @@
-# Launch Price Index — Methodology v0.2
+# Launch Price Index — Methodology v0.3
 
-*Status: v0.2, published 27 November 2026 (supersedes v0.1 of the same date). Administrator: Launch Price Index, London. Parameters live in
+*Status: v0.3, published 27 November 2026 (supersedes v0.1 and v0.2 of the same date). Administrator: Launch Price Index, London. Parameters live in
 [`config/methodology.yaml`](https://github.com/1xollie/launch-price-index/blob/main/config/methodology.yaml);
 the code that implements each rule is linked in [Implementation](#implementation).*
 
@@ -29,10 +29,10 @@ their published LEO capacity. Both figures are recorded with their source in `da
 capacity is used for "USD/kg at full LEO capacity". The band limits are unchanged. Rideshare observations are
 assigned by the orbit the provider sells.
 
-*Falcon 9:* SpaceX publishes only an expendable figure (22,800 kg). Its reusable capacity is set at 17,500 kg by
-administrator decision (v0.2), because no provider-published figure exists. GCAT shows Falcon 9 regularly flying
-17.8–18.9 t to LEO with booster recovery, so the DED-M assignment does not depend on the exact figure. The figure will be
-replaced if SpaceX publishes one.
+*Falcon 9:* SpaceX publishes only an expendable figure (22,800 kg). Its reusable capacity, 17,500 kg, comes from a
+**third-party source**: Payload Research (8 January 2025), "max capacity of 17.5 tons to LEO in a reusable
+configuration". Cross-check: GCAT shows Falcon 9 regularly flying 17.8–18.9 t to LEO with booster recovery, so the
+DED-M assignment does not depend on the exact figure. A provider-published figure would replace it.
 
 There is **no conversion between orbits**: a price for one orbit is never used for another.
 
@@ -122,7 +122,9 @@ Prints are dated each Monday and use only observations whose price date is on or
    They are **never removed automatically**.
 4. **Fallback.** If there are fewer than 3 tier 1–2 inputs, the print falls back to tier 3, then tier 4.
    If neither exists, the print uses the available tier 1–2 inputs and is flagged `low_n`.
-   If no tier has an input, the last value is carried forward and marked `insufficient_data`.
+   If no tier has an input, the last value is carried forward and marked `insufficient_data`, **except** when
+   any input of that last print has since been withdrawn by its provider. A withdrawn price is never carried forward;
+   the segment then has no value (`withdrawn_not_carried`).
 5. **Rounding.** Rideshare values are rounded to the nearest 100 USD/kg. Dedicated values are rounded to the nearest USD 0.5M per launch,
    and dedicated USD/kg measures to the nearest 100 USD/kg.
 
@@ -135,8 +137,12 @@ and provisional**. Each segment index is its headline print divided by its print
 
 The base week is the **first week in which all four segments print** (status ok): the week of **14 August 2023**.
 It is pinned in the configuration so that later backfill can't silently move it. Moving it is a restatement and
-is logged in the changelog. Before the base week the composite is not published. From the base week on,
-carried-forward segment values are included, and the print is labelled when it contains one.
+is logged in the changelog. Before the base week the composite is not published.
+
+From the base week on, a segment is **live** if it printed this week or has been carried forward for at most
+13 weeks. A segment with no value, or carried forward for more than 13 weeks, drops out. The fixed weights are then
+renormalised across the live segments, and the composite is flagged **`reweighted`** with the list of live segments.
+Each segment index stays relative to the same base week.
 
 ## 8. Backfill
 
@@ -207,6 +213,12 @@ disclosed publicly. The administrator never trades on its own account.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-11-27 | **Withdrawn prices are not carried forward** (§6.4). Fixes v0.2, under which DED-S carried Firefly's withdrawn $19M after September 2026. |
+| 0.3 | 2026-11-27 | **Composite reweighting** (§7). A segment with no value, or carried forward for more than 13 weeks, drops out; weights are renormalised across live segments and the print is flagged `reweighted`. History restated: the composite is reweighted from 10 Nov 2025 (RS-MID carried for more than 13 weeks). |
+| 0.3 | 2026-11-27 | **Falcon 9 reusable capacity source**: Payload Research (third party), with GCAT flown masses as cross-check (§2). The figure is unchanged at 17,500 kg. |
+| 0.3 | 2026-11-27 | **Site:** the fewer-than-four-contributors flag is shown once per segment page, not on every print. |
+| 0.3 | 2026-11-27 | **Ledger.** Added Electron $8.5M (tier 3): Rocket Lab CFO, Q1 2026 earnings call (7 May 2026), "average commercial backlog around $8.5 million". Rocket Lab's Q1 2026 10-Q "revenue per launch $9.3 million" is recorded but excluded: it averages all launch contracts, including suborbital HASTE and government missions. |
+| 0.3 | 2026-11-27 | **Restatement.** Latest print (23 Nov 2026), v0.2 → v0.3: DED-S $19.0M carried (withdrawn Alpha price) → $8.5M ok (Electron); composite 115.4 → 97.1, reweighted across RS-SSO, DED-S and DED-M. Other segments unchanged. |
 | 0.2 | 2026-11-27 | **Capacity basis.** Dedicated vehicles are banded by reusable LEO capacity where one exists (§2); bands unchanged. Falcon 9 (17,500 kg reusable, administrator decision) moves into DED-M, adding its 2020–2026 list prices to that segment. |
 | 0.2 | 2026-11-27 | **Low-n fallback.** With no tier 3/4 input, print from the available tier 1–2 inputs, flagged `low_n` (§6.4). Government series now print for the 13 weeks after each contract. |
 | 0.2 | 2026-11-27 | **Fewer than four contributors.** Equal weights, now always flagged `lt4_contributors` (§6.2). |

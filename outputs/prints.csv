@@ -2854,35 +2854,35 @@ date,series,metric,value,real_value,unit,status,data_label,tier_pool,tier_best,n
 2026-04-20,DED-S,usd_per_launch,13500000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,13250000.0
 2026-04-27,DED-S,usd_per_launch,13500000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,13250000.0
 2026-05-04,DED-S,usd_per_launch,13500000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,13250000.0
-2026-05-11,DED-S,usd_per_launch,13500000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,13250000.0
-2026-05-18,DED-S,usd_per_launch,13500000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,13250000.0
-2026-05-25,DED-S,usd_per_launch,13500000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,13250000.0
-2026-06-01,DED-S,usd_per_launch,13500000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,13250000.0
-2026-06-08,DED-S,usd_per_launch,13500000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,13250000.0
-2026-06-15,DED-S,usd_per_launch,13500000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,13250000.0
-2026-06-22,DED-S,usd_per_launch,13500000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,13250000.0
-2026-06-29,DED-S,usd_per_launch,19000000,15000000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,19000000.0
-2026-07-06,DED-S,usd_per_launch,19000000,15000000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,19000000.0
-2026-07-13,DED-S,usd_per_launch,19000000,15000000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,19000000.0
-2026-07-20,DED-S,usd_per_launch,19000000,15000000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,19000000.0
-2026-07-27,DED-S,usd_per_launch,19000000,15000000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,19000000.0
-2026-08-03,DED-S,usd_per_launch,19000000,15000000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,19000000.0
-2026-08-10,DED-S,usd_per_launch,19000000,15000000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,19000000.0
-2026-08-17,DED-S,usd_per_launch,19000000,15000000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,19000000.0
-2026-08-24,DED-S,usd_per_launch,19000000,15000000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,19000000.0
-2026-08-31,DED-S,usd_per_launch,19000000,15000000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,19000000.0
-2026-09-07,DED-S,usd_per_launch,19000000,15000000,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-09-14,DED-S,usd_per_launch,19000000,15000000,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-09-21,DED-S,usd_per_launch,19000000,15000000,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-09-28,DED-S,usd_per_launch,19000000,15000000,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-10-05,DED-S,usd_per_launch,19000000,14500000,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-10-12,DED-S,usd_per_launch,19000000,14500000,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-10-19,DED-S,usd_per_launch,19000000,14500000,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-10-26,DED-S,usd_per_launch,19000000,14500000,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-11-02,DED-S,usd_per_launch,19000000,,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-11-09,DED-S,usd_per_launch,19000000,,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-11-16,DED-S,usd_per_launch,19000000,,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
-2026-11-23,DED-S,usd_per_launch,19000000,,USD,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,19000000.0
+2026-05-11,DED-S,usd_per_launch,14000000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-05-18,DED-S,usd_per_launch,14000000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-05-25,DED-S,usd_per_launch,14000000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-06-01,DED-S,usd_per_launch,14000000,11000000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-06-08,DED-S,usd_per_launch,14000000,11000000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-06-15,DED-S,usd_per_launch,14000000,11000000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-06-22,DED-S,usd_per_launch,14000000,11000000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-06-29,DED-S,usd_per_launch,14000000,11000000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-07-06,DED-S,usd_per_launch,14000000,11000000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-07-13,DED-S,usd_per_launch,14000000,11000000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-07-20,DED-S,usd_per_launch,14000000,11000000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-07-27,DED-S,usd_per_launch,14000000,11000000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-08-03,DED-S,usd_per_launch,14000000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-08-10,DED-S,usd_per_launch,14000000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-08-17,DED-S,usd_per_launch,14000000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-08-24,DED-S,usd_per_launch,14000000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-08-31,DED-S,usd_per_launch,14000000,10500000,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,13750000.0
+2026-09-07,DED-S,usd_per_launch,8500000,6500000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-09-14,DED-S,usd_per_launch,8500000,6500000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-09-21,DED-S,usd_per_launch,8500000,6500000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-09-28,DED-S,usd_per_launch,8500000,6500000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-10-05,DED-S,usd_per_launch,8500000,6500000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-10-12,DED-S,usd_per_launch,8500000,6500000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-10-19,DED-S,usd_per_launch,8500000,6500000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-10-26,DED-S,usd_per_launch,8500000,6500000,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-11-02,DED-S,usd_per_launch,8500000,,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-11-09,DED-S,usd_per_launch,8500000,,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-11-16,DED-S,usd_per_launch,8500000,,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-11-23,DED-S,usd_per_launch,8500000,,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
 2019-01-07,DED-S,usd_per_kg_capacity,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-S,usd_per_kg_capacity,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-S,usd_per_kg_capacity,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -3266,35 +3266,35 @@ date,series,metric,value,real_value,unit,status,data_label,tier_pool,tier_best,n
 2026-04-20,DED-S,usd_per_kg_capacity,21700,17100,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,21723.3
 2026-04-27,DED-S,usd_per_kg_capacity,21700,17100,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,21723.3
 2026-05-04,DED-S,usd_per_kg_capacity,21700,17000,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,21723.3
-2026-05-11,DED-S,usd_per_kg_capacity,21700,17000,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,21723.3
-2026-05-18,DED-S,usd_per_kg_capacity,21700,17000,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,21723.3
-2026-05-25,DED-S,usd_per_kg_capacity,21700,17000,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,21723.3
-2026-06-01,DED-S,usd_per_kg_capacity,21700,17000,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,21723.3
-2026-06-08,DED-S,usd_per_kg_capacity,21700,17000,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,21723.3
-2026-06-15,DED-S,usd_per_kg_capacity,21700,17000,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,21723.3
-2026-06-22,DED-S,usd_per_kg_capacity,21700,17000,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623 FFA-ALP-20250201,21723.3
-2026-06-29,DED-S,usd_per_kg_capacity,18400,14400,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,18446.6
-2026-07-06,DED-S,usd_per_kg_capacity,18400,14500,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,18446.6
-2026-07-13,DED-S,usd_per_kg_capacity,18400,14500,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,18446.6
-2026-07-20,DED-S,usd_per_kg_capacity,18400,14500,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,18446.6
-2026-07-27,DED-S,usd_per_kg_capacity,18400,14500,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,18446.6
-2026-08-03,DED-S,usd_per_kg_capacity,18400,14400,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,18446.6
-2026-08-10,DED-S,usd_per_kg_capacity,18400,14400,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,18446.6
-2026-08-17,DED-S,usd_per_kg_capacity,18400,14400,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,18446.6
-2026-08-24,DED-S,usd_per_kg_capacity,18400,14400,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,18446.6
-2026-08-31,DED-S,usd_per_kg_capacity,18400,14400,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,FFA-ALP-20250201,18446.6
-2026-09-07,DED-S,usd_per_kg_capacity,18400,14300,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-09-14,DED-S,usd_per_kg_capacity,18400,14300,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-09-21,DED-S,usd_per_kg_capacity,18400,14300,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-09-28,DED-S,usd_per_kg_capacity,18400,14300,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-10-05,DED-S,usd_per_kg_capacity,18400,14300,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-10-12,DED-S,usd_per_kg_capacity,18400,14300,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-10-19,DED-S,usd_per_kg_capacity,18400,14300,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-10-26,DED-S,usd_per_kg_capacity,18400,14300,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-11-02,DED-S,usd_per_kg_capacity,18400,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-11-09,DED-S,usd_per_kg_capacity,18400,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-11-16,DED-S,usd_per_kg_capacity,18400,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
-2026-11-23,DED-S,usd_per_kg_capacity,18400,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-08-31,,,,18446.6
+2026-05-11,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-05-18,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-05-25,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-06-01,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-06-08,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-06-15,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-06-22,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-06-29,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-07-06,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-07-13,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-07-20,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-07-27,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-08-03,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-08-10,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-08-17,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-08-24,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-08-31,DED-S,usd_per_kg_capacity,23400,18300,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,RKL-ELE-20260507 FFA-ALP-20250201,23389.97
+2026-09-07,DED-S,usd_per_kg_capacity,28300,22000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-09-14,DED-S,usd_per_kg_capacity,28300,22000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-09-21,DED-S,usd_per_kg_capacity,28300,22000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-09-28,DED-S,usd_per_kg_capacity,28300,22000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-10-05,DED-S,usd_per_kg_capacity,28300,22000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-10-12,DED-S,usd_per_kg_capacity,28300,22000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-10-19,DED-S,usd_per_kg_capacity,28300,22000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-10-26,DED-S,usd_per_kg_capacity,28300,22000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-11-02,DED-S,usd_per_kg_capacity,28300,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-11-09,DED-S,usd_per_kg_capacity,28300,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-11-16,DED-S,usd_per_kg_capacity,28300,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-11-23,DED-S,usd_per_kg_capacity,28300,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
 2019-01-07,DED-S,usd_per_kg_typical,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-S,usd_per_kg_typical,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-S,usd_per_kg_typical,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -3678,35 +3678,35 @@ date,series,metric,value,real_value,unit,status,data_label,tier_pool,tier_best,n
 2026-04-20,DED-S,usd_per_kg_typical,62500,49100,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623,62500.0
 2026-04-27,DED-S,usd_per_kg_typical,62500,49100,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623,62500.0
 2026-05-04,DED-S,usd_per_kg_typical,62500,48800,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623,62500.0
-2026-05-11,DED-S,usd_per_kg_typical,62500,48800,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623,62500.0
-2026-05-18,DED-S,usd_per_kg_typical,62500,48800,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623,62500.0
-2026-05-25,DED-S,usd_per_kg_typical,62500,48800,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623,62500.0
-2026-06-01,DED-S,usd_per_kg_typical,62500,49000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623,62500.0
-2026-06-08,DED-S,usd_per_kg_typical,62500,49000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623,62500.0
-2026-06-15,DED-S,usd_per_kg_typical,62500,49000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623,62500.0
-2026-06-22,DED-S,usd_per_kg_typical,62500,49000,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,stale lt4_contributors,,RKL-ELE-20240623,,RKL-ELE-20240623,62500.0
-2026-06-29,DED-S,usd_per_kg_typical,62500,49000,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-07-06,DED-S,usd_per_kg_typical,62500,49000,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-07-13,DED-S,usd_per_kg_typical,62500,49000,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-07-20,DED-S,usd_per_kg_typical,62500,49000,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-07-27,DED-S,usd_per_kg_typical,62500,49000,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-08-03,DED-S,usd_per_kg_typical,62500,48800,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-08-10,DED-S,usd_per_kg_typical,62500,48800,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-08-17,DED-S,usd_per_kg_typical,62500,48800,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-08-24,DED-S,usd_per_kg_typical,62500,48800,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-08-31,DED-S,usd_per_kg_typical,62500,48800,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-09-07,DED-S,usd_per_kg_typical,62500,48500,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-09-14,DED-S,usd_per_kg_typical,62500,48500,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-09-21,DED-S,usd_per_kg_typical,62500,48500,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-09-28,DED-S,usd_per_kg_typical,62500,48500,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-10-05,DED-S,usd_per_kg_typical,62500,48400,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-10-12,DED-S,usd_per_kg_typical,62500,48400,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-10-19,DED-S,usd_per_kg_typical,62500,48400,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-10-26,DED-S,usd_per_kg_typical,62500,48400,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-11-02,DED-S,usd_per_kg_typical,62500,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-11-09,DED-S,usd_per_kg_typical,62500,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-11-16,DED-S,usd_per_kg_typical,62500,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
-2026-11-23,DED-S,usd_per_kg_typical,62500,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2026-06-22,,,,62500.0
+2026-05-11,DED-S,usd_per_kg_typical,70800,55300,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,70833.33
+2026-05-18,DED-S,usd_per_kg_typical,70800,55300,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,70833.33
+2026-05-25,DED-S,usd_per_kg_typical,70800,55300,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,70833.33
+2026-06-01,DED-S,usd_per_kg_typical,70800,55500,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,70833.33
+2026-06-08,DED-S,usd_per_kg_typical,70800,55500,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,70833.33
+2026-06-15,DED-S,usd_per_kg_typical,70800,55500,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,70833.33
+2026-06-22,DED-S,usd_per_kg_typical,70800,55500,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,70833.33
+2026-06-29,DED-S,usd_per_kg_typical,61600,48200,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-07-06,DED-S,usd_per_kg_typical,61600,48300,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-07-13,DED-S,usd_per_kg_typical,61600,48300,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-07-20,DED-S,usd_per_kg_typical,61600,48300,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-07-27,DED-S,usd_per_kg_typical,61600,48300,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-08-03,DED-S,usd_per_kg_typical,61600,48100,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-08-10,DED-S,usd_per_kg_typical,61600,48100,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-08-17,DED-S,usd_per_kg_typical,61600,48100,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-08-24,DED-S,usd_per_kg_typical,61600,48100,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-08-31,DED-S,usd_per_kg_typical,61600,48100,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-09-07,DED-S,usd_per_kg_typical,61600,47800,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-09-14,DED-S,usd_per_kg_typical,61600,47800,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-09-21,DED-S,usd_per_kg_typical,61600,47800,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-09-28,DED-S,usd_per_kg_typical,61600,47800,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-10-05,DED-S,usd_per_kg_typical,61600,47700,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-10-12,DED-S,usd_per_kg_typical,61600,47700,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-10-19,DED-S,usd_per_kg_typical,61600,47700,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-10-26,DED-S,usd_per_kg_typical,61600,47700,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-11-02,DED-S,usd_per_kg_typical,61600,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-11-09,DED-S,usd_per_kg_typical,61600,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-11-16,DED-S,usd_per_kg_typical,61600,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-11-23,DED-S,usd_per_kg_typical,61600,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
 2019-01-07,DED-M,usd_per_launch,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-M,usd_per_launch,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-M,usd_per_launch,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,

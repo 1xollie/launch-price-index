@@ -1,10 +1,10 @@
-# Launch Price Index: methodology parameters (v0.2)
+# Launch Price Index: methodology parameters (v0.3)
 #
 # Every number the calculation uses lives here. To change a rule, change it here,
 # add a changelog entry in docs/methodology.md, and the next run will recompute
 # every print from scratch.
 
-version: "0.2"
+version: "0.3"
 
 # Weekly prints are dated each Monday (ISO week start), computed from data
 # whose price date is on or before that Monday.
@@ -53,6 +53,9 @@ composite:
   # 100 = the first weekly print in which all four segments print (status ok).
   # Pinned so later backfill can't silently move the base; changing it is a restatement.
   base_week: 2023-08-14
+  # A segment carried forward for more than this many weeks (or with no value) drops out of the composite;
+  # weights are renormalised across live segments and the print is flagged "reweighted" (v0.3).
+  max_carry_weeks: 13
 
 calculation:
   window_weeks: 13                # tier 1-2 look-back window
