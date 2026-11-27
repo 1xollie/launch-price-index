@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ c.code }} · Launch Price Index{% endblock %}
+{% block main %}
+<p class="crumb"><a href="../index.html">Index</a> / {{ c.code }}</p>
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">{{ c.code }} · weekly print {{ print_date }}</p>
+    <h1>{{ c.name }}</h1>
+    <p class="hero-num">{{ c.rec.value|money(c.unit) }}<span class="unit">{{ metric_label }}</span></p>
+    <p><span class="tag t{{ c.rec.tier_pool|tier_short }}">{{ c.rec.tier_pool|tier_label }}</span>
+       <span class="muted">{{ c.rec.n_inputs }} input{{ "s" if c.rec.n_inputs != 1 }} from {{ c.rec.n_contributors }} provider{{ "s" if c.rec.n_contributors != 1 }} · {{ c.rec.data_label }}</span></p>
+    {% if c.rec.status != "ok" %}<p class="note"><strong>Insufficient data.</strong> No input qualifies this week{% if c.rec.carried_from %}; the value is carried forward from {{ c.rec.carried_from }}{% endif %}.</p>{% endif %}
+    {% if c.rec.n_contributors == 1 %}<p class="note">This print rests on a single provider's price.</p>{% endif %}
+  </div>
+</section>
+
+<section class="card chart-card">
+  <div class="chart-head"><h2>Weekly prints, nominal</h2><p class="muted">Solid: computed print. Dashed: carried forward (insufficient data).</p></div>
+  <div class="chart-wrap">{{ chart|safe }}<div class="tooltip" hidden></div></div>
+</section>
+
+<h2 class="section">Latest print, all measures</h2>
+<table class="data">
+  <thead><tr><th>Measure</th><th class="num">Nominal</th><th class="num">Real (Jan-2021 USD)</th><th>Basis</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for o in others %}
+  <tr><td>{{ o.label }}</td><td class="num">{{ o.rec.value|money(o.unit) }}</td>
+      <td class="num">{% if o.rec.real_value is not none %}{{ o.rec.real_value|money(o.unit) }}{% else %}<span class="muted">awaiting CPI</span>{% endif %}</td>
+      <td>{{ o.rec.tier_pool|tier_short }}{% if o.rec.n_inputs %} · {{ o.rec.n_inputs }} in{% endif %}</td>
+      <td>{{ o.rec.status|replace("_", " ") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="section">Inputs to the latest print</h2>
+{% if inputs %}
+<table class="data">
+  <thead><tr><th>Observation</th><th>Provider · vehicle</th><th>As stated</th><th class="num">Normalised</th><th>Tier</th><th>Price date</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for i in inputs %}
+  <tr><td class="mono">{{ i.id }}</td><td>{{ i.row.provider }} · {{ i.row.vehicle }}</td><td>{{ i.native }}</td>
+      <td class="num">{{ i.usd|money(c.unit) }}</td><td>{{ i.row.tier }}</td><td>{{ i.row.price_date }}</td>
+      <td><a href="{{ i.row.source_url }}" rel="nofollow">source</a>{% if i.row.archive_url %} · <a href="{{ i.row.archive_url }}" rel="nofollow">archive</a>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">No inputs.</p>{% endif %}
+
+<h2 class="section">Weekly prints <span class="muted small">(last 104; full history in <a href="../data/prints.csv">prints.csv</a>)</span></h2>
+<div class="scroll">
+<table class="data compact">
+  <thead><tr><th>Week</th><th class="num">Nominal</th><th class="num">Real</th><th>Tier</th><th class="num">Inputs</th><th>Status</th><th>Label</th></tr></thead>
+  <tbody>
+  {% for r in table %}
+  <tr><td class="mono">{{ r.date }}</td><td class="num">{{ r.value|money(c.unit) }}</td><td class="num">{{ r.real_value|money(c.unit) }}</td>
+      <td>{{ r.tier_pool|tier_short }}</td><td class="num">{{ r.n_inputs }}</td>
+      <td>{% if r.status == "ok" %}ok{% else %}<span class="flag">insufficient</span>{% endif %}{% if r.outliers %} <span class="flag">outlier flag</span>{% endif %}</td>
+      <td class="muted">{{ r.data_label }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

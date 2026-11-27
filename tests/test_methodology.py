@@ -1,0 +1,257 @@
+"""Tests for the methodology: normalisation, tier fallback, weight caps, outlier flags, insufficient data."""
+import datetime as dt
+
+import pytest
+
+from lpi.calc import cap_weights, compute_print, mad_outliers, round_to, run_series, weighted_median
+from lpi.common import load_config, mondays
+from lpi.index import compute
+from lpi.normalise import CPI, FX, Utilisation, load_observations, per_launch_price, rideshare_price, segment_for
+
+CFG = load_config()
+CALC = CFG["calculation"]
+D = dt.date
+
+
+# ------------------------------------------------------------------ fixtures
+def obs_row(i, **k):
+    base = {"obs_id": i, "status": "active", "provider": "P", "vehicle": "V", "service": "dedicated", "orbit": "",
+            "government": "N", "tier": "3", "currency": "USD", "price_date": "2026-01-05", "capture_date": "",
+            "valid_to": "", "launch_price": "10000000", "block_price": "", "block_mass_kg": "", "per_kg_price": "",
+            "bundle_total": "", "bundle_launches": ""}
+    base.update({kk: str(v) for kk, v in k.items()})
+    return base
+
+
+VEH = [{"vehicle": "V", "provider": "P", "leo_capacity_kg": "1000", "gcat_lv_type": "V"},
+       {"vehicle": "M", "provider": "P", "leo_capacity_kg": "10000", "gcat_lv_type": "M"},
+       {"vehicle": "BIG", "provider": "P", "leo_capacity_kg": "22800", "gcat_lv_type": "BIG"}]
+FX_FIXTURE = FX([{"date": "2026-01-02", "usd_per_eur": "1.10"}, {"date": "2026-01-05", "usd_per_eur": "1.20"},
+                 {"date": "2026-01-06", "usd_per_eur": "1.25"}])
+
+
+def load(rows):
+    return [o for o in load_observations(CFG, FX_FIXTURE, rows=rows, vehicles=VEH)]
+
+
+def usd(o, on):
+    return o.usd.get("usd_per_launch")
+
+
+# ------------------------------------------------------------------ normalisation
+class TestNormalisation:
+    def test_rideshare_block_plus_per_kg(self):
+        # SpaceX 2026: $350k for 50 kg + $7k/kg
+        assert rideshare_price(350_000, 50, 7_000, 50) == 350_000
+        assert rideshare_price(350_000, 50, 7_000, 100) == 700_000
+        assert rideshare_price(350_000, 50, 7_000, 300) == 2_100_000
+
+    def test_rideshare_mass_inside_block_pays_block(self):
+        # 2019: $1M for up to 200 kg -> 100 kg payload pays $1M = $10,000/kg
+        assert rideshare_price(1_000_000, 200, None, 100) == 1_000_000
+
+    def test_rideshare_no_extra_mass_rate_is_not_assumed(self):
+        assert rideshare_price(2_250_000, 150, None, 300) is None
+
+    def test_rideshare_pure_per_kg(self):
+        assert rideshare_price(None, None, 5_500, 100) == 550_000
+
+    def test_reference_metrics_usd_per_kg(self):
+        o, = load([obs_row("a", service="rideshare", orbit="SSO", launch_price="", block_price=350000,
+                           block_mass_kg=50, per_kg_price=7000)])
+        assert o.series == "RS-SSO"
+        assert o.usd["usd_per_kg_100"] == pytest.approx(7000)
+        assert o.usd["usd_per_kg_50"] == pytest.approx(7000)
+        assert o.usd["usd_per_kg_300"] == pytest.approx(7000)
+
+    def test_ecb_rate_on_price_date(self):
+        o, = load([obs_row("e", currency="EUR", launch_price=10_000_000, price_date="2026-01-05")])
+        assert o.fx_rate == 1.20 and o.usd["usd_per_launch"] == pytest.approx(12_000_000)
+
+    def test_ecb_weekend_uses_previous_fixing(self):
+        o, = load([obs_row("e", currency="EUR", launch_price=10_000_000, price_date="2026-01-04")])  # Sunday
+        assert o.fx_rate == 1.10 and o.fx_date == D(2026, 1, 2)
+
+    def test_unsupported_currency_is_not_used(self):
+        o, = load([obs_row("j", currency="JPY")])
+        assert o.exclusion and o.series is None
+
+    def test_bundle_split_evenly_and_flagged(self):
+        assert per_launch_price({"bundle_total": "515000000", "bundle_launches": "8"}) == (64_375_000, True)
+        o, = load([obs_row("b", launch_price="", bundle_total=30_000_000, bundle_launches=3)])
+        assert o.usd["usd_per_launch"] == 10_000_000 and "bundle_split_evenly" in o.flags
+
+    def test_dedicated_per_kg_at_capacity(self):
+        o, = load([obs_row("c")])
+        assert o.usd["usd_per_kg_capacity"] == pytest.approx(10_000)
+
+    def test_segments_by_capacity_and_orbit(self):
+        assert segment_for(CFG, "dedicated", "", 2000) == "DED-S"       # "up to 2,000 kg"
+        assert segment_for(CFG, "dedicated", "", 2001) == "DED-M"
+        assert segment_for(CFG, "dedicated", "", 20000) == "DED-M"
+        assert segment_for(CFG, "dedicated", "", 22800) is None          # above DED-M
+        assert segment_for(CFG, "rideshare", "MID", None) == "RS-MID"
+        assert segment_for(CFG, "rideshare", "GTO", None) is None        # no conversion between orbits
+
+    def test_government_is_separate_series(self):
+        o, = load([obs_row("g", government="Y", tier=1)])
+        assert o.series == "DED-S-GOV"
+
+    def test_typical_utilisation_rolling_median(self):
+        rows = [{"lv_type": "V", "date": f"2026-0{m}-01", "orbpay_kg": str(kg), "launch_code": "OS"}
+                for m, kg in ((1, 100), (2, 200), (3, 900))]
+        rows.append({"lv_type": "V", "date": "2026-03-15", "orbpay_kg": "5000", "launch_code": "OF"})  # failure ignored
+        u = Utilisation(rows, window_days=365, min_launches=3)
+        assert u.median_mass("V", D(2026, 4, 1)) == (200, 3)
+        assert u.median_mass("V", D(2026, 2, 15)) is None                  # fewer than 3 launches
+
+    def test_real_series_uses_cpi(self):
+        res = compute(CFG, as_of=D(2021, 2, 1), rows=[obs_row("r", price_date="2020-01-06")], vehicles=VEH,
+                      fx=FX_FIXTURE, cpi=CPI([{"month": "2021-01", "cpi": "100"}]), util=Utilisation([]))
+        r = res["results"]["DED-S"]["usd_per_launch"]
+        jan = [x for x in r if x["date"].month == 1 and x["date"].year == 2021]
+        assert jan[0]["real_value"] == 10_000_000
+        assert r[-1]["real_value"] is None                                 # Feb CPI not published -> no projection
+
+
+# ------------------------------------------------------------------ weighting
+class TestWeights:
+    def test_weighted_median_basic(self):
+        assert weighted_median([1, 2, 3], [1, 1, 1]) == 2
+        assert weighted_median([1, 2, 3], [1, 1, 5]) == 3
+
+    def test_weighted_median_exact_half_averages(self):
+        assert weighted_median([10, 20], [1, 1]) == 15
+
+    def test_cap_redistributes_excess(self):
+        w, infeasible = cap_weights({"a": 10, "b": 1, "c": 1, "d": 1, "e": 1}, 0.25)
+        assert not infeasible
+        assert w["a"] == pytest.approx(0.25)
+        assert all(w[k] == pytest.approx(0.1875) for k in "bcde")
+        assert sum(w.values()) == pytest.approx(1)
+
+    def test_cap_iterates_when_redistribution_pushes_others_over(self):
+        w, _ = cap_weights({"a": 40, "b": 30, "c": 20, "d": 5, "e": 5}, 0.25)
+        assert max(w.values()) <= 0.25 + 1e-9 and sum(w.values()) == pytest.approx(1)
+
+    def test_cap_no_change_when_under(self):
+        w, _ = cap_weights({k: 1 for k in "abcde"}, 0.25)
+        assert all(v == pytest.approx(0.2) for v in w.values())
+
+    def test_cap_infeasible_with_fewer_than_four(self):
+        w, infeasible = cap_weights({"a": 9, "b": 1}, 0.25)
+        assert infeasible and w == {"a": 0.5, "b": 0.5}
+
+    def test_cap_changes_the_print(self):
+        # contributor A has 4 recent tier-1 inputs at 100; B..E one each at 10..13
+        rows = [obs_row(f"a{i}", provider="A", tier=1, launch_price=100, price_date="2026-03-02") for i in range(4)]
+        rows += [obs_row(p, provider=p, tier=1, launch_price=v, price_date="2026-03-02")
+                 for p, v in (("B", 10), ("C", 11), ("D", 12), ("E", 13))]
+        p = compute_print(load(rows), D(2026, 3, 9), usd, CALC)
+        # uncapped: A holds 8/12 of weight -> median 100. capped at 25% -> median among B..E side
+        assert p["value_raw"] == 12          # uncapped would be mean(13, 100) = 56.5
+        assert dict((c["provider"], c["weight"]) for c in p["contributors"])["A"] == pytest.approx(0.25)
+
+    def test_contributor_median_first(self):
+        rows = [obs_row("a1", provider="A", tier=1, launch_price=10, price_date="2026-03-02"),
+                obs_row("a2", provider="A", tier=1, launch_price=12, price_date="2026-03-02"),
+                obs_row("a3", provider="A", tier=1, launch_price=50, price_date="2026-03-02")]
+        p = compute_print(load(rows), D(2026, 3, 9), usd, CALC)
+        assert p["contributors"][0]["value"] == 12 and p["value_raw"] == 12
+
+    def test_recent_four_weeks_weigh_double(self):
+        rows = [obs_row("old1", provider="A", tier=1, launch_price=10, price_date="2026-01-05"),
+                obs_row("old2", provider="A", tier=1, launch_price=10, price_date="2026-01-12"),
+                obs_row("new1", provider="A", tier=1, launch_price=30, price_date="2026-03-02")]
+        p = compute_print(load(rows), D(2026, 3, 9), usd, CALC)
+        # weights 1,1,2 -> cumulative half (2 of 4) reached exactly at 10 -> mean(10, 30) = 20
+        assert p["value_raw"] == 20
+
+    def test_window_is_13_weeks(self):
+        rows = [obs_row(f"x{i}", provider=f"P{i}", tier=1, price_date="2025-11-03") for i in range(3)]
+        p = compute_print(load(rows), D(2026, 3, 9), usd, CALC)   # 18 weeks later
+        assert p is None
+
+
+# ------------------------------------------------------------------ outliers
+class TestOutliers:
+    def test_flags_beyond_3_mad(self):
+        flags, med, mad = mad_outliers([("a", 10), ("b", 11), ("c", 12), ("d", 13), ("e", 100)], 3)
+        assert [f["obs_id"] for f in flags] == ["e"] and med == 12 and mad == 1
+
+    def test_within_3_mad_not_flagged(self):
+        flags, _, _ = mad_outliers([("a", 10), ("b", 11), ("c", 12), ("d", 13), ("e", 15)], 3)
+        assert flags == []
+
+    def test_outlier_is_flagged_not_removed(self):
+        rows = [obs_row(p, provider=p, tier=1, launch_price=v, price_date="2026-03-02")
+                for p, v in (("A", 10), ("B", 11), ("C", 12), ("D", 13), ("E", 1000))]
+        p = compute_print(load(rows), D(2026, 3, 9), usd, CALC)
+        assert [f["obs_id"] for f in p["outliers"]] == ["E"]
+        assert "E" in p["input_ids"] and p["n_inputs"] == 5
+
+
+# ------------------------------------------------------------------ tier fallback
+class TestFallback:
+    def test_three_tier12_inputs_used(self):
+        rows = [obs_row(p, provider=p, tier=t, launch_price=v, price_date="2026-03-02")
+                for p, t, v in (("A", 1, 10), ("B", 2, 20), ("C", 1, 30))]
+        rows.append(obs_row("L", provider="L", tier=3, launch_price=99))
+        p = compute_print(load(rows), D(2026, 3, 9), usd, CALC)
+        assert p["tier_pool"] == "1-2" and p["tier_best"] == 1 and p["value_raw"] == 20
+
+    def test_fewer_than_three_tier12_falls_back_to_tier3(self):
+        rows = [obs_row("A", provider="A", tier=1, launch_price=10, price_date="2026-03-02"),
+                obs_row("B", provider="B", tier=2, launch_price=20, price_date="2026-03-02"),
+                obs_row("L", provider="L", tier=3, launch_price=99)]
+        p = compute_print(load(rows), D(2026, 3, 9), usd, CALC)
+        assert p["tier_pool"] == "3" and p["input_ids"] == ["L"]
+
+    def test_tier3_latest_per_provider(self):
+        rows = [obs_row("old", provider="A", launch_price=15, price_date="2022-04-01"),
+                obs_row("new", provider="A", launch_price=19, price_date="2025-02-01"),
+                obs_row("other", provider="B", launch_price=7.5, price_date="2024-06-23")]
+        p = compute_print(load(rows), D(2026, 3, 9), usd, CALC)
+        assert sorted(p["input_ids"]) == ["new", "other"] and p["value_raw"] == pytest.approx(13.25)
+
+    def test_withdrawn_price_stops_contributing(self):
+        rows = [obs_row("old", provider="A", launch_price=15, price_date="2022-04-01"),
+                obs_row("new", provider="A", launch_price=19, price_date="2025-02-01", valid_to="2026-09-01")]
+        assert compute_print(load(rows), D(2026, 8, 31), usd, CALC)["input_ids"] == ["new"]
+        assert compute_print(load(rows), D(2026, 9, 7), usd, CALC) is None   # does not revert to the older price
+
+    def test_falls_to_tier4_when_no_tier3(self):
+        rows = [obs_row("x", provider="X", tier=4, launch_price=5)]
+        p = compute_print(load(rows), D(2026, 3, 9), usd, CALC)
+        assert p["tier_pool"] == "4"
+
+    def test_future_prices_ignored(self):
+        rows = [obs_row("f", price_date="2026-06-01")]
+        assert compute_print(load(rows), D(2026, 3, 9), usd, CALC) is None
+
+
+# ------------------------------------------------------------------ insufficient data
+class TestInsufficientData:
+    def test_carry_forward_and_flag(self):
+        rows = [obs_row("A", provider="A", launch_price=10_000_000, price_date="2026-01-05", valid_to="2026-02-02")]
+        recs = run_series(load(rows), mondays(D(2025, 12, 29), D(2026, 2, 16)), usd, CALC, 500_000)
+        by = {r["date"]: r for r in recs}
+        assert by[D(2025, 12, 29)]["status"] == "insufficient_data" and by[D(2025, 12, 29)]["value"] is None
+        assert by[D(2026, 1, 5)]["status"] == "ok" and by[D(2026, 1, 5)]["value"] == 10_000_000
+        cf = by[D(2026, 2, 16)]
+        assert cf["status"] == "insufficient_data" and cf["value"] == 10_000_000
+        assert cf["carried_from"] == D(2026, 1, 26) and cf["n_inputs"] == 0
+
+    def test_single_tier1_with_no_tier3_is_insufficient(self):
+        rows = [obs_row("g", tier=1, government="Y", price_date="2026-03-02")]
+        recs = run_series(load(rows), [D(2026, 3, 9)], usd, CALC, 500_000)
+        assert recs[0]["status"] == "insufficient_data"
+
+
+# ------------------------------------------------------------------ rounding
+def test_rounding_steps():
+    assert round_to(13_250_000, 500_000) == 13_500_000
+    assert round_to(13_240_000, 500_000) == 13_000_000
+    assert round_to(6_449.9, 100) == 6_400
+    assert round_to(6_450, 100) == 6_500
+    assert round_to(None, 100) is None

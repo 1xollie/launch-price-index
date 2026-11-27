@@ -1,0 +1,4 @@
+Data from GCAT (J. McDowell, planet4589.org/space/gcat), CC-BY.
+Source file: https://planet4589.org/space/gcat/tsv/launch/launch.tsv
+GCAT stamp: Updated 2026 Nov 27 0129:46
+Filtered to vehicles in data/vehicles.csv; columns Launch_Tag, Launch_Date, LV_Type, Mission, OrbPay (converted from tonnes to kg), LaunchCode.

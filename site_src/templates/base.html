@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Launch Price Index{% endblock %}</title>
+<meta name="description" content="An independent weekly price benchmark for space launch services. Every input sourced and archived.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ root }}style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 13 L6 13 L6 8 L10 8 L10 3 L14 3' fill='none' stroke='%232a78d6' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="{{ root }}index.html"><span class="mark" aria-hidden="true"></span>Launch Price Index</a>
+    <nav>
+      <a href="{{ root }}index.html">Index</a>
+      <a href="{{ root }}methodology.html">Methodology</a>
+      <a href="{{ root }}sources.html">Sources</a>
+      <a href="{{ root }}status.html">Status</a>
+    </nav>
+  </div>
+</header>
+{% if scraper_failures %}
+<div class="banner warn wrap" role="status">
+  <strong>Scraper problem on {{ last_run }}:</strong>
+  {% for f in scraper_failures %}{{ f.scraper }} ({{ f.detail }}){% if not loop.last %}; {% endif %}{% endfor %}.
+  Last week's values stand; nothing was estimated. <a href="{{ root }}status.html">Details</a>
+</div>
+{% endif %}
+<main class="wrap">
+{% block main %}{% endblock %}
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Launch Price Index · methodology v{{ version }} · print dated {{ print_date }} · built {{ as_of }}.
+    Prints before {{ cfg.live_from }} are reconstructed from archived sources.</p>
+    <p>List prices (tier 3) are what providers publish, not what customers pay. Launch log and payload masses: data from GCAT (J. McDowell, <a href="https://planet4589.org/space/gcat/">planet4589.org/space/gcat</a>), CC-BY. FX: ECB euro reference rates. CPI: US BLS CPI-U via FRED.</p>
+    <p><a href="{{ root }}data/prints.csv">prints.csv</a> · <a href="{{ root }}data/composite.csv">composite.csv</a> · <a href="{{ root }}data/observations.csv">observations.csv</a> · <a href="{{ root }}data/latest.json">latest.json</a> · <a href="https://github.com/1xollie/launch-price-index">source code</a></p>
+  </div>
+</footer>
+<script src="{{ root }}chart.js" defer></script>
+</body>
+</html>

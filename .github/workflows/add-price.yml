@@ -1,0 +1,66 @@
+name: Add a price
+
+# Triggered by the "Add a price" issue form. Only the repository owner (or collaborators) can add prices;
+# submissions from anyone else are ignored and left open for review.
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  add:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'price-submission') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) &&
+      github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Validate and add
+        id: add
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          WHO: "issue #${{ github.event.issue.number }} by ${{ github.event.issue.user.login }}"
+        run: |
+          printf '%s' "$ISSUE_BODY" > body.txt
+          set +e
+          python -m lpi add body.txt "$WHO" > result.txt 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat result.txt
+      - name: Recompute and commit
+        if: steps.add.outputs.code == '0'
+        run: |
+          python -m pytest -q
+          python -m lpi compute
+          git config user.name "lpi-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data outputs
+          git commit -m "Add price from issue #${{ github.event.issue.number }}"
+          git pull --rebase origin main && git push origin HEAD:main
+          gh workflow run publish.yml -f mode=compute
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Report back
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          CODE: ${{ steps.add.outputs.code }}
+        run: |
+          { if [ "$CODE" = "0" ]; then echo "✅ Added. The site will update in a few minutes."; else echo "❌ Not added. Please edit this issue to fix:"; fi
+            echo; echo '```'; cat result.txt 2>/dev/null; echo '```'; } > comment.md
+          gh issue comment "$N" --body-file comment.md
+          if [ "$CODE" = "0" ]; then gh issue close "$N"; fi

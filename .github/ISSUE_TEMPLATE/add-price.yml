@@ -1,0 +1,67 @@
+name: Add a price
+description: Add one sourced price observation to the index. It is checked, archived and added automatically.
+title: "Price: "
+labels: [price-submission]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One price per form. Only add what the source actually says: never estimate. Fields marked * are required.
+        Prices exclude deployers, broker margin, transfer, insurance, rebooking fees, extra mass and taxes.
+  - type: input
+    attributes: {label: Provider, placeholder: "e.g. Rocket Lab"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Vehicle, placeholder: "e.g. Electron"}
+    validations: {required: true}
+  - type: dropdown
+    attributes: {label: Service, options: [dedicated, rideshare]}
+    validations: {required: true}
+  - type: dropdown
+    attributes: {label: Orbit (rideshare only), options: ["n/a", "SSO (~500-600 km)", "MID (~45° LEO)"]}
+  - type: dropdown
+    attributes: {label: Government purchase?, options: ["No", "Yes"]}
+    validations: {required: true}
+  - type: dropdown
+    attributes:
+      label: Data tier
+      options: ["3 - published list price", "1 - executed contract", "2 - firm quote", "4 - documented expert assessment with written reasoning"]
+    validations: {required: true}
+  - type: dropdown
+    attributes: {label: Currency, options: [USD, EUR]}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Price per launch (dedicated), placeholder: "e.g. 8.5M or 8500000"}
+  - type: input
+    attributes: {label: Bundle total (multi-launch deals), placeholder: "e.g. 515M (leave blank if single launch)"}
+  - type: input
+    attributes: {label: Number of launches in bundle}
+  - type: input
+    attributes: {label: Block price (rideshare), placeholder: "e.g. 350k"}
+  - type: input
+    attributes: {label: "Mass included in block, kg (rideshare)", placeholder: "e.g. 50"}
+  - type: input
+    attributes: {label: Price per extra kg (rideshare), placeholder: "e.g. 7000"}
+  - type: input
+    attributes: {label: Date the price was set, placeholder: "YYYY-MM-DD"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: How do you know that date?, placeholder: "e.g. press release date; contract signature date"}
+  - type: input
+    attributes: {label: Intended launch date (if known), placeholder: "YYYY-MM-DD"}
+  - type: input
+    attributes: {label: Customer (if known)}
+  - type: input
+    attributes: {label: Source URL}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Archive URL (optional), description: "Leave blank and a Wayback Machine snapshot is requested automatically."}
+  - type: textarea
+    attributes: {label: Exact quote from the source, description: "Copy the sentence that states the price, word for word."}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Notes}
+  - type: input
+    attributes: {label: "Vehicle LEO capacity, kg (only for a new vehicle)"}
+  - type: input
+    attributes: {label: Capacity source URL (only for a new vehicle)}

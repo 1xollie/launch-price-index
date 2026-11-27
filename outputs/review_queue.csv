@@ -1,0 +1,6 @@
+type,series,metric,obs_id,first_week,last_week,detail
+not_usable,,,SPX-F9-20200527,,,"outside all segment bands (LEO capacity 22,800 kg)"
+not_usable,,,SPX-F9-20220301,,,"outside all segment bands (LEO capacity 22,800 kg)"
+not_usable,,,SPX-F9-20240101,,,"outside all segment bands (LEO capacity 22,800 kg)"
+not_usable,,,SPX-F9-20250101,,,"outside all segment bands (LEO capacity 22,800 kg)"
+not_usable,,,SPX-F9-20260511,,,"outside all segment bands (LEO capacity 22,800 kg)"
