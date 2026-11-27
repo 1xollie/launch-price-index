@@ -162,8 +162,10 @@ def compute_print(obs: list, on: dt.date, metric: Callable, calc: dict) -> dict 
         "input_ids": [o.id for o, _, _ in pool],
         "confidential_ids": [o.id for o, _, _ in pool if getattr(o, "confidential", False)],
         "n_private_contributors": len(private_contribs),
-        "contributors": [{"provider": c, "value": contrib_val[c], "weight": capped[c],
-                          "raw_weight": contrib_wt[c]} for c in sorted(capped)],
+        "contributors": [{"provider": c, "value": contrib_val[c], "weight": capped[c], "raw_weight": contrib_wt[c],
+                          "confidential": any(getattr(o, "confidential", False) for o, _, _ in pool if o.provider == c),
+                          "vehicles": sorted({o.vehicle for o, _, _ in pool if o.provider == c})}
+                         for c in sorted(capped)],
         "cap_infeasible": infeasible,
         "flags": flags,
         "stale_ids": stale,
@@ -199,3 +201,19 @@ def run_series(obs: list, dates: list[dt.date], metric: Callable, calc: dict, st
         if p is not None:
             last = rec
     return out
+
+
+def chain_link(prev: dict, cur: dict, cap: float) -> tuple[float, set, set, set]:
+    """Matched-provider link between two prints (v0.4).
+    prev/cur: {provider: (value, raw_weight)}. The link is the ratio of the segment aggregate over providers present
+    in both prints, using the current print's (capped) weights for both weeks. Entries and exits don't move it;
+    with no matched provider the link is 1. Returns (link, matched, entered, exited)."""
+    matched = set(prev) & set(cur)
+    entered, exited = set(cur) - set(prev), set(prev) - set(cur)
+    if not matched:
+        return 1.0, matched, entered, exited
+    order = sorted(matched)
+    w, _ = cap_weights({p: cur[p][1] for p in order}, cap)
+    num = weighted_median([cur[p][0] for p in order], [w[p] for p in order])
+    den = weighted_median([prev[p][0] for p in order], [w[p] for p in order])
+    return (num / den if den else 1.0), matched, entered, exited

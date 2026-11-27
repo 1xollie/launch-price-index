@@ -5,7 +5,7 @@ import datetime as dt
 import json
 import statistics
 
-from .calc import round_to, run_series
+from .calc import chain_link, round_to, run_series
 from .common import DATA, OUT, d, read_csv, today, write_csv, mondays
 from .normalise import CPI, FX, Utilisation, load_observations
 
@@ -19,7 +19,7 @@ DEDICATED_METRICS = {
     "usd_per_kg_capacity": ("USD/kg at full LEO capacity", "USD/kg"),
     "usd_per_kg_typical": ("USD/kg at typical utilisation (GCAT rolling median mass flown)", "USD/kg"),
 }
-PRINT_COLS = ["date", "series", "metric", "value", "real_value", "unit", "status", "data_label", "tier_pool",
+PRINT_COLS = ["date", "series", "metric", "value", "real_value", "index_level", "real_index_level", "unit", "status", "data_label", "tier_pool",
               "tier_best", "n_inputs", "n_contributors", "flags", "carried_from", "stale_ids", "outlier_ids",
               "input_ids", "value_raw"]
 
@@ -106,8 +106,50 @@ def compute(cfg: dict, as_of: dt.date | None = None, rows=None, vehicles=None, f
         r = hl[s][bi] if bi is not None else None
         bases[s] = r["value"] if r and r["status"] == "ok" else None
         bases_real[s] = r["real_value"] if r and r["status"] == "ok" else None
+    # ---------------- chain-linked index levels (v0.4) ----------------
+    cap = calc["contributor_cap"]
+    month_cpi = lambda dd: cpi.get(dd.isoformat()[:7])
+    changes = []                                       # composition changes, for the site and outputs
+
+    def label(c):
+        return "a confidential contributor" if c.get("confidential") else \
+            f"{c['provider']} ({', '.join(c.get('vehicles') or [])})" if c.get("vehicles") else c["provider"]
+
+    levels = {s: [None] * len(dates) for s in series_codes}
+    if bi is not None and all(bases.values()):
+        for s in series_codes:
+            recs = hl[s]
+            prev, prev_lab = None, {}
+            for i in range(bi, len(dates)):
+                r = recs[i]
+                if i == bi:
+                    levels[s][i] = 100.0
+                else:
+                    levels[s][i] = levels[s][i - 1]
+                if r["status"] != "ok":
+                    continue                           # carried / no value: level held
+                cur = {c["provider"]: (c["value"], c["raw_weight"]) for c in r["contributors"]}
+                lab = {c["provider"]: label(c) for c in r["contributors"]}
+                if prev is not None:
+                    link, matched, entered, exited = chain_link(prev, cur, cap)
+                    levels[s][i] = levels[s][i - 1] * link
+                    if entered or exited:
+                        changes.append({"date": r["date"], "series": s, "event": "composition_change",
+                                        "entered": "; ".join(lab[p] for p in sorted(entered)),
+                                        "exited": "; ".join(prev_lab[p] for p in sorted(exited)),
+                                        "matched": "; ".join(lab[p] for p in sorted(matched)),
+                                        "link": round(link, 6)})
+                prev, prev_lab = cur, lab
+        for s in series_codes:
+            for i, r in enumerate(hl[s]):
+                r["index_level"] = round(levels[s][i], 1) if levels[s][i] is not None else None
+                cb, ct = month_cpi(base_date), month_cpi(r["date"])
+                r["real_index_level"] = round(levels[s][i] * cb / ct, 1) if (
+                    levels[s][i] is not None and cb and ct) else None
+
     composite = []
     max_carry = dt.timedelta(weeks=comp.get("max_carry_weeks", 13))
+    prev_live, level = None, None
     for i, on in enumerate(dates):
         stat, live = {}, []
         for s in comp["weights"]:
@@ -115,22 +157,33 @@ def compute(cfg: dict, as_of: dt.date | None = None, rows=None, vehicles=None, f
             stat[s] = r["status"] if r["value"] is not None else "no_value"
             fresh = r["status"] == "ok" or (r["status"] == "insufficient_data" and r.get("carried_from")
                                             and on - r["carried_from"] <= max_carry)
-            if r["value"] is not None and fresh and bases[s]:
+            if r["value"] is not None and fresh and levels[s][i] is not None:
                 live.append(s)
         started = bi is not None and i >= bi and all(bases.values())
-        value = real = None
-        if started and live:
-            tw = sum(comp["weights"][s] for s in live)
-            value = round(sum(comp["weights"][s] * 100.0 * hl[s][i]["value"] / bases[s] for s in live) / tw, 1)
-            if all(bases_real[s] and hl[s][i]["real_value"] is not None for s in live):
-                real = round(sum(comp["weights"][s] * 100.0 * hl[s][i]["real_value"] / bases_real[s]
-                                 for s in live) / tw, 1)
-        reweighted = started and live and len(live) < len(comp["weights"])
+        if started:
+            if i == bi:
+                level = 100.0
+            else:
+                both = [s for s in live if s in prev_live]
+                if both:
+                    tw = sum(comp["weights"][s] for s in both)
+                    level *= sum(comp["weights"][s] * levels[s][i] / levels[s][i - 1] for s in both) / tw
+                joined, left = sorted(set(live) - set(prev_live)), sorted(set(prev_live) - set(live))
+                if joined or left:
+                    changes.append({"date": on, "series": comp["code"], "event": "composite_reweighting",
+                                    "entered": "; ".join(joined), "exited": "; ".join(left),
+                                    "matched": "; ".join(both), "link": ""})
+            prev_live = live
+        value = round(level, 1) if started and level is not None else None
+        cb, ct = month_cpi(base_date) if base_date else None, month_cpi(on)
+        real = round(level * cb / ct, 1) if (value is not None and cb and ct) else None
+        reweighted = started and len(live) < len(comp["weights"])
         flags = (["reweighted"] if reweighted else []) + (
-            ["contains_carried"] if started and any(hl[s][i]["status"] != "ok" for s in live) else [])
+            ["contains_carried"] if started and any(hl[s][i]["status"] != "ok" for s in live) else []) + (
+            ["no_live_segments"] if started and not live else [])
         composite.append({
             "date": on, "value": value, "real_value": real,
-            "status": ("ok" if value is not None else
+            "status": ("ok" if value is not None and live else "insufficient_data" if value is not None else
                        ("before_base" if bi is not None and i < bi else "insufficient_data")),
             "flags": " ".join(flags),
             "live_segments": " ".join(live) if started else "",
@@ -190,7 +243,7 @@ def compute(cfg: dict, as_of: dt.date | None = None, rows=None, vehicles=None, f
         r["obs_id"] = " ".join(public_id(i, conf) for i in str(r["obs_id"]).split())
 
     return {"obs": obs, "prints": prints, "results": results, "composite": composite, "bases": bases,
-            "bases_real": bases_real, "private_review": private_review, "base_date": base_date, "first_full": first_full, "review": review, "dates": dates, "all_series": all_series,
+            "bases_real": bases_real, "changes": changes, "private_review": private_review, "base_date": base_date, "first_full": first_full, "review": review, "dates": dates, "all_series": all_series,
             "as_of": as_of, "cpi_base": cpi_base}
 
 
@@ -207,6 +260,8 @@ def write_outputs(cfg: dict, res: dict) -> None:
     write_csv(OUT / "prints.csv", rows, PRINT_COLS)
     write_csv(OUT / "composite.csv", res["composite"],
               ["date", "value", "real_value", "status", "flags", "live_segments", "data_label", "segment_status"])
+    write_csv(OUT / "composition_changes.csv", res["changes"],
+              ["date", "series", "event", "entered", "exited", "matched", "link"])
     write_csv(OUT / "review_queue.csv", res["review"],
               ["type", "series", "metric", "obs_id", "first_week", "last_week", "detail"])
     norm = []
@@ -237,7 +292,7 @@ def latest_summary(cfg: dict, res: dict) -> dict:
     for s in res["all_series"]:
         m = headline_metric(s)
         r = res["results"][s][m][-1]
-        out["series"][s] = {k: r.get(k) for k in ("value", "real_value", "unit", "status", "data_label",
+        out["series"][s] = {k: r.get(k) for k in ("value", "real_value", "index_level", "unit", "status", "data_label",
                                                    "tier_pool", "n_inputs", "n_contributors", "carried_from",
                                                    "flags")}
         out["series"][s]["input_ids"] = [public_id(i, conf) for i in r.get("input_ids") or []]

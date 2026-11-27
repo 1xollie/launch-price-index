@@ -186,7 +186,8 @@ def build(cfg: dict, res: dict) -> None:
     def render(tpl, path, **kw):
         (SITE / path).write_text(env.get_template(tpl).render(**common, **kw, root="../" if "/" in path else ""))
 
-    render("index.html", "index.html", cards=cards, comp=comp[-1],
+    comp_changes = list(reversed([ch for ch in res.get("changes", []) if ch["series"] == cfg["composite"]["code"]]))
+    render("index.html", "index.html", cards=cards, comp=comp[-1], comp_changes=comp_changes,
            comp_chart=chart_svg(comp_pts, "index", "chart-comp"), weights=cfg["composite"]["weights"])
 
     for c in cards:
@@ -206,10 +207,11 @@ def build(cfg: dict, res: dict) -> None:
             inputs.append({"id": i, "row": obs_rows[i], "usd": o.usd.get(m), "native": fmt_native(obs_rows[i])})
         pts = [(r["date"], r["value"], r["status"], r["tier_pool"]) for r in recs]
         table = list(reversed(recs))[:104]
+        changes = [ch for ch in res.get("changes", []) if ch["series"] == s]
         lt4_weeks = sum(1 for r in recs if "lt4_contributors" in (r.get("flags") or []))
         n_printed = sum(1 for r in recs if r["status"] == "ok")
         render("series.html", f"series/{s}.html", c=c, others=others, inputs=inputs, table=table, n_conf=n_conf,
-               lt4_weeks=lt4_weeks, n_printed=n_printed,
+               lt4_weeks=lt4_weeks, n_printed=n_printed, changes=list(reversed(changes)),
                chart=chart_svg(pts, c["unit"], f"chart-{s}"), metric_label=metrics[m][0])
 
     groups = {"used": [], "outside": [], "excluded": []}

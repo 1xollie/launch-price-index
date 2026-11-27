@@ -1,6 +1,6 @@
-# Launch Price Index — Methodology v0.3
+# Launch Price Index — Methodology v0.4
 
-*Status: v0.3, published 27 November 2026 (supersedes v0.1 and v0.2 of the same date). Administrator: Launch Price Index, London. Parameters live in
+*Status: v0.4, published 27 November 2026 (supersedes v0.1–v0.3 of the same date). Administrator: Launch Price Index, London. Parameters live in
 [`config/methodology.yaml`](https://github.com/1xollie/launch-price-index/blob/main/config/methodology.yaml);
 the code that implements each rule is linked in [Implementation](#implementation).*
 
@@ -130,6 +130,21 @@ Prints are dated each Monday and use only observations whose price date is on or
 
 Every measure (50/100/300 kg, per launch, per kg) is computed with the same steps.
 
+### 6.6 Segment index levels (chain-linked)
+
+The USD print above is the segment's **current market price**, and changes whenever the set of providers changes.
+The **segment index level** measures price change only. It is 100 in the composite base week (§7) and is
+chain-linked week to week on **matched providers**, meaning those contributing in both weeks:
+
+- link = segment aggregate (contributor medians, weighted median, this week's capped weights) over the matched
+  providers this week ÷ the same aggregate over the same providers last week;
+- level this week = level last week × link;
+- a provider **entering or exiting** doesn't move the level. With no matched provider the link is 1. Each entry or exit
+  is logged as a **composition change** and shown on the segment page;
+- in carried-forward weeks, and weeks with no value, the level is held. The next print links to the last print.
+
+The real index level is the nominal level deflated by US CPI relative to the base week's month.
+
 ## 7. Composite {#composite}
 
 LPI-COMP is the fixed-weight average of the four segment indices. Weights for v0 are **equal (25% each)
@@ -140,9 +155,13 @@ It is pinned in the configuration so that later backfill can't silently move it.
 is logged in the changelog. Before the base week the composite is not published.
 
 From the base week on, a segment is **live** if it printed this week or has been carried forward for at most
-13 weeks. A segment with no value, or carried forward for more than 13 weeks, drops out. The fixed weights are then
-renormalised across the live segments, and the composite is flagged **`reweighted`** with the list of live segments.
-Each segment index stays relative to the same base week.
+13 weeks. A segment with no value, or carried forward for more than 13 weeks, drops out, and the composite is
+flagged **`reweighted`** with the list of live segments.
+
+The composite is **chain-linked**: each week it moves by the fixed-weight average of the segment index links
+(§6.6), taken over segments live in both weeks, with weights renormalised over those segments. A segment dropping out
+or rejoining is therefore a **no-move link**, not a jump. Changes are logged on the index page. The real composite
+is the nominal composite deflated by US CPI relative to the base week's month.
 
 ## 8. Backfill
 
@@ -213,6 +232,9 @@ disclosed publicly. The administrator never trades on its own account.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-11-27 | **Chain-linked segment index levels** (§6.6). Segment indices move only on price changes of providers present in both weeks; entries and exits are no-move links, logged as composition changes. Segment USD prints are unchanged. |
+| 0.4 | 2026-11-27 | **Chain-linked composite** (§7). The composite chains segment index links over segments live in both weeks, so segments dropping out or rejoining are no-move links. Real index levels: the nominal level deflated by CPI. |
+| 0.4 | 2026-11-27 | **Restatement.** The composite and segment index history is recomputed. Logged composition changes: DED-S, Rocket Lab (Electron) entered 2024-06-24 and Firefly Aerospace (Alpha) exited 2026-09-07; DED-M, Rocket Lab (Neutron) entered 2026-11-09; composite, RS-MID dropped out 2025-11-10. Latest print (23 Nov 2026), v0.3 → v0.4: composite 97.1 → 116.7 (reweighted; RS-SSO 127.3, DED-S 122.2, DED-M 110.4). USD prints unchanged. |
 | 0.3 | 2026-11-27 | **Withdrawn prices are not carried forward** (§6.4). Fixes v0.2, under which DED-S carried Firefly's withdrawn $19M after September 2026. |
 | 0.3 | 2026-11-27 | **Composite reweighting** (§7). A segment with no value, or carried forward for more than 13 weeks, drops out; weights are renormalised across live segments and the print is flagged `reweighted`. History restated: the composite is reweighted from 10 Nov 2025 (RS-MID carried for more than 13 weeks). |
 | 0.3 | 2026-11-27 | **Falcon 9 reusable capacity source**: Payload Research (third party), with GCAT flown masses as cross-check (§2). The figure is unchanged at 17,500 kg. |

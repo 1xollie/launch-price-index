@@ -5,7 +5,7 @@
     <p class="eyebrow">{{ cfg.composite.code }} · weekly print {{ print_date }}{% if not live %} · reconstructed{% endif %}</p>
     <h1>{{ cfg.composite.name }}</h1>
     <p class="hero-num">{% if comp.value is not none %}{{ "%.1f"|format(comp.value) }}{% else %}—{% endif %}<span class="unit">100 = week of {{ base_date }}</span></p>
-    <p class="muted">Fixed equal weights{% if cfg.composite.weights_provisional %} (provisional){% endif %}, rebased to 100 in the week of {{ base_date }}, the first week in which all four segments print. <a href="methodology.html#composite">How the composite works</a>.</p>
+    <p class="muted">Fixed equal weights{% if cfg.composite.weights_provisional %} (provisional){% endif %}, 100 in the week of {{ base_date }} (the first week all four segments print). Chain-linked: provider entries and exits, and segments dropping out or rejoining, don't move the index. <a href="methodology.html#composite">How the composite works</a>.</p>
     {% if "reweighted" in comp.flags %}<p class="note"><strong>Reweighted.</strong> Live segments this week: {{ comp.live_segments|replace(" ", ", ") }}. A segment with no value, or carried forward for more than {{ cfg.composite.max_carry_weeks }} weeks, drops out and the fixed weights are renormalised across the rest.</p>
     {% elif "contains_carried" in comp.flags %}<p class="note">Includes a segment carried forward for insufficient data (within {{ cfg.composite.max_carry_weeks }} weeks).</p>{% endif %}
   </div>
@@ -15,6 +15,13 @@
   <div class="chart-wrap">{{ comp_chart|safe }}<div class="tooltip" hidden></div></div>
 </section>
 
+{% if comp_changes %}
+<details class="changes"><summary>Composite reweighting log ({{ comp_changes|length }})</summary>
+<table class="data compact"><thead><tr><th>Week</th><th>Change</th></tr></thead><tbody>
+{% for ch in comp_changes %}<tr><td class="mono">{{ ch.date }}</td><td>{% if ch.exited %}{{ ch.exited }} dropped out{% endif %}{% if ch.exited and ch.entered %}; {% endif %}{% if ch.entered %}{{ ch.entered }} rejoined{% endif %} <span class="muted small">(no-move link; chained on {{ ch.matched or "none" }})</span></td></tr>{% endfor %}
+</tbody></table></details>
+{% endif %}
+
 <h2 class="section">Segments</h2>
 <div class="cards">
 {% for c in cards if not c.gov %}
@@ -22,7 +29,7 @@
     <div class="seg-top"><span class="code">{{ c.code }}</span><span class="tag t{{ c.rec.tier_pool|tier_short }}">{{ c.rec.tier_pool|tier_short }}</span></div>
     <h3>{{ c.name }}</h3>
     <p class="seg-num">{{ c.rec.value|money(c.unit) }}</p>
-    <p class="seg-sub">{% if c.code.startswith("RS-") %}100 kg reference payload{% else %}per launch{% endif %}</p>
+    <p class="seg-sub">{% if c.code.startswith("RS-") %}100 kg reference payload{% else %}per launch{% endif %}{% if c.rec.index_level is defined and c.rec.index_level is not none %} · index {{ "%.1f"|format(c.rec.index_level) }}{% endif %}</p>
     {{ c.spark|safe }}
     <dl class="meta">
       <div><dt>Basis</dt><dd>{{ c.rec.tier_pool|tier_label }}</dd></div>

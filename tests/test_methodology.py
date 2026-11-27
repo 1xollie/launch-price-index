@@ -414,3 +414,88 @@ def test_composite_keeps_carried_segment_up_to_13_weeks_then_drops():
     assert "RS-MID" in comp[D(2027, 3, 29)]["live_segments"]          # 13 weeks carried: still live
     assert "RS-MID" not in comp[D(2027, 4, 5)]["live_segments"]       # 14 weeks: dropped
     assert "reweighted" in comp[D(2027, 4, 5)]["flags"]
+
+
+# ------------------------------------------------------------------ v0.4: chain-linking
+from lpi.calc import chain_link
+
+
+class TestChainLink:
+    def test_unit_link_matched_price_change(self):
+        link, m, e, x = chain_link({"A": (10, 1)}, {"A": (12, 1)}, 0.25)
+        assert link == pytest.approx(1.2) and m == {"A"} and not e and not x
+
+    def test_unit_entry_does_not_move(self):
+        link, m, e, x = chain_link({"A": (10, 1)}, {"A": (10, 1), "B": (30, 1)}, 0.25)
+        assert link == 1.0 and e == {"B"}
+
+    def test_unit_swap_is_no_move(self):
+        link, m, e, x = chain_link({"A": (10, 1)}, {"B": (5, 1)}, 0.25)
+        assert link == 1.0 and e == {"B"} and x == {"A"} and not m
+
+
+def _seg_rows(extra):
+    """Four segments printing from 2026-01-05 (base), plus DED-S rows supplied by the test."""
+    base = [obs_row("ss", provider="S", service="rideshare", orbit="SSO", launch_price="", per_kg_price=5000, price_date="2026-01-05"),
+            obs_row("mi", provider="S", service="rideshare", orbit="MID", launch_price="", per_kg_price=6000, price_date="2026-01-05"),
+            obs_row("dm", provider="S", vehicle="M", launch_price=50_000_000, price_date="2026-01-05")]
+    return base + extra
+
+
+def _run(rows, as_of):
+    cfg = {**CFG, "composite": {**CFG["composite"], "base_week": "auto"}}
+    res = compute(cfg, as_of=as_of, rows=rows, vehicles=VEH, fx=FX_FIXTURE, cpi=CPI([]), util=Utilisation([]))
+    seg = {r["date"]: r for r in res["results"]["DED-S"]["usd_per_launch"]}
+    comp = {c["date"]: c for c in res["composite"]}
+    return res, seg, comp
+
+
+class TestChainedIndex:
+    def test_entry_keeps_level_but_moves_usd_print(self):
+        rows = _seg_rows([obs_row("a", provider="Firefly", vehicle="V", launch_price=15_000_000, price_date="2026-01-05"),
+                          obs_row("e", provider="RocketLab", vehicle="V", launch_price=7_500_000, price_date="2026-01-19")])
+        res, seg, comp = _run(rows, D(2026, 1, 26))
+        assert seg[D(2026, 1, 12)]["index_level"] == 100.0
+        assert seg[D(2026, 1, 19)]["value"] == 11_500_000           # USD print = market median (11.25 -> 11.5)
+        assert seg[D(2026, 1, 19)]["index_level"] == 100.0          # entry: no move
+        assert comp[D(2026, 1, 19)]["value"] == 100.0
+        ev = [c for c in res["changes"] if c["series"] == "DED-S"]
+        assert ev[0]["entered"] == "RocketLab (V)" and ev[0]["exited"] == ""
+
+    def test_exit_keeps_level(self):
+        rows = _seg_rows([obs_row("a", provider="Firefly", vehicle="V", launch_price=15_000_000, price_date="2026-01-05",
+                                  valid_to="2026-01-26"),
+                          obs_row("e", provider="RocketLab", vehicle="V", launch_price=7_500_000, price_date="2026-01-05")])
+        res, seg, comp = _run(rows, D(2026, 2, 2))
+        assert seg[D(2026, 1, 26)]["value"] == 7_500_000            # Firefly gone from the USD print
+        assert seg[D(2026, 1, 26)]["index_level"] == 100.0          # exit: no move
+        ev = [c for c in res["changes"] if c["series"] == "DED-S"][0]
+        assert ev["exited"] == "Firefly (V)" and ev["date"] == D(2026, 1, 26)
+
+    def test_provider_swap_no_move_then_matched_change_moves(self):
+        rows = _seg_rows([obs_row("a", provider="Firefly", vehicle="V", launch_price=15_000_000, price_date="2026-01-05",
+                                  valid_to="2026-01-19"),
+                          obs_row("e", provider="RocketLab", vehicle="V", launch_price=8_000_000, price_date="2026-01-19"),
+                          obs_row("e2", provider="RocketLab", vehicle="V", launch_price=10_000_000, price_date="2026-02-02")])
+        res, seg, comp = _run(rows, D(2026, 2, 9))
+        assert seg[D(2026, 1, 19)]["value"] == 8_000_000 and seg[D(2026, 1, 19)]["index_level"] == 100.0
+        assert comp[D(2026, 1, 19)]["value"] == 100.0               # swap: composite no jump either
+        assert seg[D(2026, 2, 2)]["index_level"] == 125.0           # same provider 8 -> 10: +25%
+        assert comp[D(2026, 2, 2)]["value"] == pytest.approx(106.2)  # 0.25 x 25% = 6.25% -> 106.2
+
+    def test_carried_weeks_hold_level(self):
+        rows = _seg_rows([obs_row("a", provider="Firefly", vehicle="V", launch_price=15_000_000, price_date="2024-01-01",
+                                  seen_dates="2026-01-05")])
+        res, seg, comp = _run(rows, D(2026, 1, 12))
+        assert seg[D(2026, 1, 12)]["index_level"] == 100.0
+
+    def test_composite_segment_drop_and_rejoin_are_no_move(self):
+        # DED-S: price withdrawn 2026-01-19 (drops out), new provider at a different price 2026-02-02 (rejoins)
+        rows = _seg_rows([obs_row("a", provider="Firefly", vehicle="V", launch_price=15_000_000, price_date="2026-01-05",
+                                  valid_to="2026-01-19"),
+                          obs_row("e", provider="RocketLab", vehicle="V", launch_price=5_000_000, price_date="2026-02-02")])
+        res, seg, comp = _run(rows, D(2026, 2, 9))
+        assert "reweighted" in comp[D(2026, 1, 19)]["flags"] and comp[D(2026, 1, 19)]["value"] == 100.0
+        assert comp[D(2026, 2, 2)]["value"] == 100.0 and comp[D(2026, 2, 2)]["flags"] == ""
+        ev = [c for c in res["changes"] if c["series"] == "LPI-COMP"]
+        assert [(e["exited"], e["entered"]) for e in ev] == [("DED-S", ""), ("", "DED-S")]

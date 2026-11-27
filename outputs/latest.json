@@ -1,11 +1,11 @@
 {
   "as_of": "2026-11-27",
   "print_date": "2026-11-23",
-  "methodology_version": "0.3",
+  "methodology_version": "0.4",
   "composite_base_week": "2023-08-14",
   "composite": {
     "date": "2026-11-23",
-    "value": 97.1,
+    "value": 116.7,
     "real_value": null,
     "status": "ok",
     "flags": "reweighted",
@@ -17,6 +17,7 @@
     "RS-SSO": {
       "value": 7000,
       "real_value": null,
+      "index_level": 127.3,
       "unit": "USD/kg",
       "status": "ok",
       "data_label": "reconstructed, tier 3",
@@ -35,6 +36,7 @@
     "RS-MID": {
       "value": 5500,
       "real_value": null,
+      "index_level": 100.0,
       "unit": "USD/kg",
       "status": "insufficient_data",
       "data_label": "reconstructed, tier 3",
@@ -49,6 +51,7 @@
     "DED-S": {
       "value": 8500000,
       "real_value": null,
+      "index_level": 122.2,
       "unit": "USD",
       "status": "ok",
       "data_label": "reconstructed, tier 3",
@@ -67,6 +70,7 @@
     "DED-M": {
       "value": 72000000,
       "real_value": null,
+      "index_level": 110.4,
       "unit": "USD",
       "status": "ok",
       "data_label": "reconstructed, tier 3",
@@ -86,6 +90,7 @@
     "DED-M-GOV": {
       "value": 96000000,
       "real_value": null,
+      "index_level": null,
       "unit": "USD",
       "status": "insufficient_data",
       "data_label": "reconstructed, tier 1-2",
@@ -100,6 +105,7 @@
     "DED-S-GOV": {
       "value": 22000000,
       "real_value": null,
+      "index_level": null,
       "unit": "USD",
       "status": "insufficient_data",
       "data_label": "reconstructed, tier 1-2",
