@@ -4,12 +4,9 @@
   <div class="hero-text">
     <p class="eyebrow">{{ cfg.composite.code }} · weekly print {{ print_date }}{% if not live %} · reconstructed{% endif %}</p>
     <h1>{{ cfg.composite.name }}</h1>
-    <p class="hero-num">{% if comp.value is not none %}{{ "%.1f"|format(comp.value) }}{% else %}—{% endif %}<span class="unit">100 = Jan 2021</span></p>
-    {% if comp.status == "partial" %}
-    <p class="note"><strong>Partial composite.</strong> Only {{ comp.segments_included.split()|length }} of 4 segments
-      ({{ comp.segments_included|replace(" ", ", ") }}) have a sourced January 2021 base value, so the composite currently
-      reflects {{ comp.segments_included|replace(" ", ", ") }} alone. Weights are fixed and equal ({% if cfg.composite.weights_provisional %}provisional{% endif %}); segments without a base join when one can be sourced. <a href="methodology.html#composite">How the composite works</a>.</p>
-    {% endif %}
+    <p class="hero-num">{% if comp.value is not none %}{{ "%.1f"|format(comp.value) }}{% else %}—{% endif %}<span class="unit">100 = week of {{ base_date }}</span></p>
+    <p class="muted">Fixed equal weights{% if cfg.composite.weights_provisional %} (provisional){% endif %}, rebased to 100 in the week of {{ base_date }}, the first week in which all four segments print. <a href="methodology.html#composite">How the composite works</a>.</p>
+    {% if comp.status == "contains_carried" %}<p class="note">This week includes a segment carried forward for insufficient data ({{ comp.segment_status|replace(":", ": ")|replace("_", " ") }}).</p>{% endif %}
   </div>
 </section>
 <section class="card chart-card">
@@ -29,7 +26,8 @@
     <dl class="meta">
       <div><dt>Basis</dt><dd>{{ c.rec.tier_pool|tier_label }}</dd></div>
       <div><dt>Inputs</dt><dd>{{ c.rec.n_inputs }} from {{ c.rec.n_contributors }} provider{{ "s" if c.rec.n_contributors != 1 }}</dd></div>
-      <div><dt>Status</dt><dd>{% if c.rec.status == "ok" %}{{ c.rec.data_label }}{% else %}<span class="flag">insufficient data</span>{% if c.rec.carried_from %}, carried from {{ c.rec.carried_from }}{% endif %}{% endif %}</dd></div>
+      <div><dt>Status</dt><dd>{% if c.rec.status == "ok" %}{{ c.rec.data_label }}{% elif c.rec.status == "suppressed_confidential" %}<span class="flag">withheld (confidentiality)</span>{% else %}<span class="flag">insufficient data</span>{% if c.rec.carried_from %}, carried from {{ c.rec.carried_from }}{% endif %}{% endif %}</dd></div>
+      {% if c.rec.flags %}<div><dt>Flags</dt><dd>{% for f in c.rec.flags %}<span class="pill">{{ f|flagtext }}</span> {% endfor %}</dd></div>{% endif %}
     </dl>
   </a>
 {% endfor %}
@@ -45,7 +43,7 @@
   <tr><td><a href="series/{{ c.code }}.html">{{ c.code }}</a> · {{ c.short }}</td>
       <td class="num">{{ c.rec.value|money(c.unit) }}</td>
       <td>{{ c.rec.status|replace("_", " ") }}</td>
-      <td class="muted">{% if c.rec.status != "ok" %}Tier 1–2 needs 3 inputs in 13 weeks; there is no tier 3 fallback for government buys.{% else %}{{ c.rec.tier_pool|tier_label }}{% endif %}</td></tr>
+      <td class="muted">{% if c.rec.status != "ok" %}No contract in the last 13 weeks{% if c.rec.carried_from %}; carried from {{ c.rec.carried_from }}{% endif %}.{% else %}{{ c.rec.tier_pool|tier_label }}{% for f in c.rec.flags %} · {{ f|flagtext }}{% endfor %}{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table>

@@ -1,10 +1,10 @@
-# Launch Price Index: methodology parameters (v0.1)
+# Launch Price Index: methodology parameters (v0.2)
 #
 # Every number the calculation uses lives here. To change a rule, change it here,
 # add a changelog entry in docs/methodology.md, and the next run will recompute
 # every print from scratch.
 
-version: "0.1"
+version: "0.2"
 
 # Weekly prints are dated each Monday (ISO week start), computed from data
 # whose price date is on or before that Monday.
@@ -12,6 +12,10 @@ backfill_start: 2019-01-07       # first Monday of 2019
 # Prints dated before this are labelled "reconstructed, tier 3" (backfill).
 # The first scheduled live run is the Monday after go-live.
 live_from: 2026-11-30
+
+# Dedicated vehicles are banded by reusable LEO capacity where one exists (data/vehicles.csv
+# reusable_leo_capacity_kg), otherwise by published LEO capacity. Bands as below (unchanged).
+capacity_basis: reusable_where_available
 
 segments:
   RS-SSO:
@@ -46,8 +50,9 @@ composite:
     DED-S: 0.25
     DED-M: 0.25
   weights_provisional: true
-  base_period_start: 2021-01-01   # 100 = average of the weekly prints in Jan 2021
-  base_period_end: 2021-01-31
+  # 100 = the first weekly print in which all four segments print (status ok).
+  # Pinned so later backfill can't silently move the base; changing it is a restatement.
+  base_week: 2023-08-14
 
 calculation:
   window_weeks: 13                # tier 1-2 look-back window
@@ -56,14 +61,17 @@ calculation:
   contributor_cap: 0.25           # no contributor above 25% of total weight
   min_tier12_inputs: 3            # fewer than this -> fall back to the next tier
   outlier_mad_multiple: 3.0       # flag |x - median| > 3 x MAD for review (never deleted)
-  # Not in the v0.1 rules; kept off (null) so the method runs exactly as written.
-  # Setting e.g. 730 would stop a tier 3/4 list price counting after 2 years.
-  tier34_max_age_days: null
+  # If no tier 3/4 input exists, print from the available tier 1-2 inputs (fewer than 3), flagged low_n.
+  low_n_fallback: true
+  # Tier 3/4 age, measured from the last date the price was seen as current
+  # (price date, archive/scraper confirmations in seen_dates / last_confirmed).
+  tier34_stale_after_days: 365      # flagged "stale"
+  tier34_exclude_after_days: 730    # no longer counts
 
 normalisation:
   rideshare_reference_kg: 100
   rideshare_alternate_kg: [50, 300]
-  real_base_month: 2021-01        # real series expressed in Jan-2021 US dollars (US CPI-U, CPIAUCSL)
+  real_base_month: 2021-01        # real series in Jan-2021 US dollars (US CPI-U, NSA: FRED CPIAUCNS)
 
 rounding:
   rideshare_usd_per_kg: 100
@@ -73,3 +81,9 @@ rounding:
 utilisation:                      # "typical utilisation" from GCAT
   window_days: 365                # rolling window of launches before the print date
   min_launches: 3                 # fewer successful launches in window -> not published
+
+confidentiality:
+  # Contributor-supplied tier 1-2 data lives only in the private repository (checked out to ./private).
+  private_dir: private
+  # A print that uses private inputs from fewer than this many distinct contributors is not published.
+  min_private_contributors: 3

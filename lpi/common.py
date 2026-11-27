@@ -16,7 +16,7 @@ SITE = ROOT / "_site"           # generated website (not committed; built in CI)
 OBS_COLS = ["obs_id", "status", "status_reason", "provider", "vehicle", "service", "orbit", "government",
             "customer", "tier", "currency", "block_price", "block_mass_kg", "per_kg_price", "launch_price",
             "bundle_total", "bundle_launches", "price_date", "price_date_basis", "launch_date", "valid_to",
-            "capture_date", "recorded_on", "last_confirmed", "source_type", "source_url", "archive_url",
+            "capture_date", "recorded_on", "last_confirmed", "seen_dates", "source_type", "source_url", "archive_url",
             "quote", "notes", "added_by"]
 
 

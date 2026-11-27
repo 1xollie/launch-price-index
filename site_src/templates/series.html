@@ -9,7 +9,9 @@
     <p class="hero-num">{{ c.rec.value|money(c.unit) }}<span class="unit">{{ metric_label }}</span></p>
     <p><span class="tag t{{ c.rec.tier_pool|tier_short }}">{{ c.rec.tier_pool|tier_label }}</span>
        <span class="muted">{{ c.rec.n_inputs }} input{{ "s" if c.rec.n_inputs != 1 }} from {{ c.rec.n_contributors }} provider{{ "s" if c.rec.n_contributors != 1 }} · {{ c.rec.data_label }}</span></p>
-    {% if c.rec.status != "ok" %}<p class="note"><strong>Insufficient data.</strong> No input qualifies this week{% if c.rec.carried_from %}; the value is carried forward from {{ c.rec.carried_from }}{% endif %}.</p>{% endif %}
+    {% if c.rec.status == "insufficient_data" %}<p class="note"><strong>Insufficient data.</strong> No input qualifies this week{% if c.rec.carried_from %}; the value is carried forward from {{ c.rec.carried_from }}{% endif %}.</p>{% endif %}
+    {% if c.rec.status == "suppressed_confidential" %}<p class="note"><strong>Withheld.</strong> This print would rest on confidential inputs from fewer than {{ cfg.confidentiality.min_private_contributors }} contributors.</p>{% endif %}
+    {% if c.rec.flags %}<p>{% for f in c.rec.flags %}<span class="pill">{{ f|flagtext }}</span> {% endfor %}</p>{% endif %}
     {% if c.rec.n_contributors == 1 %}<p class="note">This print rests on a single provider's price.</p>{% endif %}
   </div>
 </section>
@@ -44,7 +46,8 @@
   {% endfor %}
   </tbody>
 </table>
-{% else %}<p class="muted">No inputs.</p>{% endif %}
+{% else %}<p class="muted">No public inputs.</p>{% endif %}
+{% if n_conf %}<p class="muted">Plus {{ n_conf }} confidential contributor input{{ "s" if n_conf != 1 }} (not shown).</p>{% endif %}
 
 <h2 class="section">Weekly prints <span class="muted small">(last 104; full history in <a href="../data/prints.csv">prints.csv</a>)</span></h2>
 <div class="scroll">
@@ -54,7 +57,7 @@
   {% for r in table %}
   <tr><td class="mono">{{ r.date }}</td><td class="num">{{ r.value|money(c.unit) }}</td><td class="num">{{ r.real_value|money(c.unit) }}</td>
       <td>{{ r.tier_pool|tier_short }}</td><td class="num">{{ r.n_inputs }}</td>
-      <td>{% if r.status == "ok" %}ok{% else %}<span class="flag">insufficient</span>{% endif %}{% if r.outliers %} <span class="flag">outlier flag</span>{% endif %}</td>
+      <td>{% if r.status == "ok" %}ok{% elif r.status == "suppressed_confidential" %}<span class="flag">withheld</span>{% else %}<span class="flag">insufficient</span>{% endif %}{% for f in r.flags or [] %}{% if f != "suppressed_confidential" %} <span class="pill">{{ f|flagtext }}</span>{% endif %}{% endfor %}{% if r.outliers %} <span class="flag">outlier flag</span>{% endif %}</td>
       <td class="muted">{{ r.data_label }}</td></tr>
   {% endfor %}
   </tbody>

@@ -40,14 +40,13 @@ jobs:
           python -m lpi add body.txt "$WHO" > result.txt 2>&1
           echo "code=$?" >> "$GITHUB_OUTPUT"
           cat result.txt
-      - name: Recompute and commit
+      - name: Commit and publish
         if: steps.add.outputs.code == '0'
         run: |
           python -m pytest -q
-          python -m lpi compute
           git config user.name "lpi-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data outputs
+          git add data
           git commit -m "Add price from issue #${{ github.event.issue.number }}"
           git pull --rebase origin main && git push origin HEAD:main
           gh workflow run publish.yml -f mode=compute

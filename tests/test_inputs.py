@@ -106,3 +106,27 @@ def test_duplicate_submission_rejected():
     assert not errs
     _, _, errs2 = build_row(parse_issue(FORM), [row], VEH, "t")
     assert any("already in the ledger" in e for e in errs2)
+
+
+def test_public_form_rejects_firm_quotes():
+    body = FORM.replace("3 - published list price", "2 - firm quote")
+    _, _, errs = build_row(parse_issue(body), [], VEH, "t")
+    assert any("private repository" in e for e in errs)
+
+
+def test_private_entry_needs_private_copy_and_is_prefixed():
+    body = FORM.replace("3 - published list price", "2 - firm quote")
+    _, _, errs = build_row(parse_issue(body), [], VEH, "t", private=True)
+    assert any("private copy" in e for e in errs)
+    body += "\n### Archive URL (optional)\n\ndocs/quote-2026-11.pdf\n"
+    row, _, errs = build_row(parse_issue(body), [], VEH, "t", private=True)
+    assert errs == [] and row["obs_id"].startswith("CONF-") and row["source_type"] == "contributor"
+
+
+def test_public_repo_holds_no_contributor_data():
+    """Guard: contributor (tier 2 or 'contributor'-sourced) rows must never be committed to the public ledger."""
+    rows = read_csv(DATA / "observations.csv")
+    assert not [r["obs_id"] for r in rows if r["tier"] == "2" or r["source_type"] == "contributor"
+                or r["obs_id"].startswith("CONF-")]
+    gi = (DATA.parent / ".gitignore").read_text()
+    assert "private/" in gi

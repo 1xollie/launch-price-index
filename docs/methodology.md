@@ -1,6 +1,6 @@
-# Launch Price Index — Methodology v0.1
+# Launch Price Index — Methodology v0.2
 
-*Status: v0.1, published 27 November 2026. Administrator: Launch Price Index, London. Parameters live in
+*Status: v0.2, published 27 November 2026 (supersedes v0.1 of the same date). Administrator: Launch Price Index, London. Parameters live in
 [`config/methodology.yaml`](https://github.com/1xollie/launch-price-index/blob/main/config/methodology.yaml);
 the code that implements each rule is linked in [Implementation](#implementation).*
 
@@ -24,8 +24,15 @@ insurance, rebooking fees, extra mass beyond the stated reference, and taxes.
 | DED-M | Dedicated medium launch | Vehicles with LEO capacity above 2,000 kg and up to 20,000 kg |
 | LPI-COMP | Composite | Fixed-weight composite of the four segments, 100 = January 2021 |
 
-Dedicated vehicles are assigned to a segment by their **published LEO capacity**, recorded with its
-source in `data/vehicles.csv`. Rideshare observations are assigned by the orbit the provider sells.
+Dedicated vehicles are assigned to a segment by their **reusable LEO capacity where one exists**, otherwise by
+their published LEO capacity. Both figures are recorded with their source in `data/vehicles.csv`. The same
+capacity is used for "USD/kg at full LEO capacity". The band limits are unchanged. Rideshare observations are
+assigned by the orbit the provider sells.
+
+*Falcon 9:* SpaceX publishes only an expendable figure (22,800 kg). Its reusable capacity is set at 17,500 kg by
+administrator decision (v0.2), because no provider-published figure exists. GCAT shows Falcon 9 regularly flying
+17.8–18.9 t to LEO with booster recovery, so the DED-M assignment does not depend on the exact figure. The figure will be
+replaced if SpaceX publishes one.
 
 There is **no conversion between orbits**: a price for one orbit is never used for another.
 
@@ -46,7 +53,7 @@ many inputs and contributors produced it. **A list price is never presented as a
 
 ### 3.1 Admissibility (how the tier definitions are applied)
 
-These clarify the definitions above; they don't add new rules.
+These clarify the definitions above. They were approved by the administrator in v0.2.
 
 - **Tier 3** requires a price published by the provider, or a price explicitly attributed to the provider
   (for example, quoted from its CEO), stated as its current price. Future-tense targets for vehicles not
@@ -57,6 +64,8 @@ These clarify the definitions above; they don't add new rules.
 - A source contradicted by a primary source for the same date is excluded, and both are recorded.
 - A published price that the provider later **removes** is closed (`valid_to`): from that date the
   provider's latest captured value is "no published price", and it stops contributing.
+- Third-party aggregator pages (e.g. launch databases) are treated like press: admissible only where they attribute
+  the figure to the provider.
 - Excluded observations stay in the ledger with the reason, and are shown on the sources page.
 
 ## 4. Sourcing rules
@@ -70,6 +79,11 @@ Each observation records the **price date** (the date the price was set) and how
 (`price_date_basis`), plus the intended launch date where known. When a contract date is not disclosed, the price date is the
 earliest public disclosure. For a price seen only in archived copies of a page, the price date is the first
 archived capture showing it, and the note records the previous capture that did not.
+
+Each observation also records every date the price was **seen as current**: the price date, later archived captures
+of the provider's page or price list that still show it (`seen_dates`), and weekly scraper confirmations
+(`last_confirmed`). Re-archiving an old article does not count as seeing the price again. Ages (§6) are measured from
+the latest of these dates on or before the print date, so a 2026 confirmation cannot refresh a 2025 print.
 
 ## 5. Normalisation
 
@@ -96,15 +110,18 @@ Prints are dated each Monday and use only observations whose price date is on or
 
 1. **Inputs.** Tier 1–2 inputs come from a 13-week window ending on the print date; inputs in the latest 4 weeks
    carry double weight. Tier 3 inputs are the latest captured value per provider. Tier 4 is treated like tier 3.
+   A tier 3/4 price not seen as current for more than **12 months** is flagged `stale` but still counts. After
+   **24 months** unseen, it no longer counts.
 2. **Aggregation.** Each contributor's (weighted) median is taken first. Then the weighted median across contributors is taken,
    with each contributor weighted by the sum of its input weights and **capped at 25%** of the total. Excess weight
    is redistributed pro rata to uncapped contributors.
-   *With fewer than four contributors no allocation can respect a 25% cap; the closest feasible
-   allocation, equal weights, is used and the case is flagged when it changes the result.*
+   With fewer than four contributors no allocation can respect a 25% cap. Contributors are then **weighted
+   equally**, and the print is flagged `lt4_contributors`.
    If the cumulative weight reaches exactly half at a value, the weighted median is the mean of that value and the next.
 3. **Outliers.** Inputs further than 3 × MAD from the median of the print's inputs are flagged for review.
    They are **never removed automatically**.
 4. **Fallback.** If there are fewer than 3 tier 1–2 inputs, the print falls back to tier 3, then tier 4.
+   If neither exists, the print uses the available tier 1–2 inputs and is flagged `low_n`.
    If no tier has an input, the last value is carried forward and marked `insufficient_data`.
 5. **Rounding.** Rideshare values are rounded to the nearest 100 USD/kg. Dedicated values are rounded to the nearest USD 0.5M per launch,
    and dedicated USD/kg measures to the nearest 100 USD/kg.
@@ -113,13 +130,13 @@ Every measure (50/100/300 kg, per launch, per kg) is computed with the same step
 
 ## 7. Composite {#composite}
 
-LPI-COMP is the fixed-weight average of the four segment indices. Each segment index is its headline
-print divided by the mean of its January 2021 weekly prints, × 100. Weights for v0 are **equal (25% each)
-and provisional**.
+LPI-COMP is the fixed-weight average of the four segment indices. Weights for v0 are **equal (25% each)
+and provisional**. Each segment index is its headline print divided by its print in the **base week**, × 100.
 
-A segment with no sourced January 2021 value has no base and can't be rebased. Until one is sourced, the
-composite is the weight-renormalised average of the segments that have a base, and is labelled **partial** with
-the segments it includes. Carried-forward segment values are included and labelled as such.
+The base week is the **first week in which all four segments print** (status ok): the week of **14 August 2023**.
+It is pinned in the configuration so that later backfill can't silently move it. Moving it is a restatement and
+is logged in the changelog. Before the base week the composite is not published. From the base week on,
+carried-forward segment values are included, and the print is labelled when it contains one.
 
 ## 8. Backfill
 
@@ -141,7 +158,21 @@ Every Monday at 07:00 UTC (and on demand), an automated run:
 
 If a scraper fails, it is flagged on the site and the previous value stands. Nothing is guessed.
 
-## 10. Corrections
+## 10. Confidential contributor data
+
+Executed contracts and firm quotes supplied in confidence are stored only in a separate **private repository**,
+never in the public repository or its history. The weekly job reads them with a read-only key. Only
+aggregated prints are published:
+
+- individual values, contributors and observation ids are never published; they appear only as a count of
+  confidential inputs;
+- a print that uses confidential inputs from fewer than **3 distinct contributors** is withheld
+  (`suppressed_confidential`), and so are weeks that would carry such a print forward;
+- confidential documents are kept in the private repository as the archived copy and are never sent to the
+  Wayback Machine;
+- the public price form accepts only publicly disclosed information. Firm quotes are rejected there.
+
+## 11. Corrections
 
 - Anyone can report an error via the site's GitHub repository (issue) or by email to the administrator.
 - The administrator checks the source and archived copy. A confirmed correction is made in the ledger,
@@ -151,14 +182,14 @@ If a scraper fails, it is flagged on the site and the previous value stands. Not
   of the latest print.
 - Observations are never deleted. A wrong row is set to `excluded` with the reason, so the history stays auditable.
 
-## 11. Conflicts of interest
+## 12. Conflicts of interest
 
 Any future marketplace or brokering activity by the administrator will be kept separate from the index and
 disclosed publicly. The administrator never trades on its own account.
 
-## 12. Limitations (v0.1)
+## 13. Limitations (v0.2)
 
-- Most segments currently rest on a single provider's list price; see the gaps on the sources page.
+- Every segment currently has fewer than four contributors, and most rest on one provider's list price; see the gaps on the sources page.
 - List prices may differ from what customers actually pay.
 - Weights are provisional.
 
@@ -176,4 +207,13 @@ disclosed publicly. The administrator never trades on its own account.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-11-27 | **Capacity basis.** Dedicated vehicles are banded by reusable LEO capacity where one exists (§2); bands unchanged. Falcon 9 (17,500 kg reusable, administrator decision) moves into DED-M, adding its 2020–2026 list prices to that segment. |
+| 0.2 | 2026-11-27 | **Low-n fallback.** With no tier 3/4 input, print from the available tier 1–2 inputs, flagged `low_n` (§6.4). Government series now print for the 13 weeks after each contract. |
+| 0.2 | 2026-11-27 | **Fewer than four contributors.** Equal weights, now always flagged `lt4_contributors` (§6.2). |
+| 0.2 | 2026-11-27 | **Staleness.** A tier 3/4 price unseen for over 12 months is flagged `stale`; over 24 months it no longer counts. Measured from the last date seen as current (§4, §6.1). |
+| 0.2 | 2026-11-27 | **Composite base.** Rebased from January 2021 to the first week all four segments print (week of 14 August 2023), pinned. The "partial" composite and its label are removed (§7). |
+| 0.2 | 2026-11-27 | **Admissibility.** The §3.1 interpretations are approved, and aggregator pages are added to the same attribution test. |
+| 0.2 | 2026-11-27 | **Confidential data.** Private store, disclosure controls and the public-form restriction (§10). |
+| 0.2 | 2026-11-27 | **Ledger.** Falcon 9 2026 price ($74M) re-sourced to Spaceflight Now quoting SpaceX's website (tier 3 under §3.1); the Motley Fool report is kept as corroboration only. The Bandwagon-5 price on nextspaceflight.com ($300k for 50 kg) is captured and excluded (unattributed aggregator text, contradicted the same day by SpaceX's estimator). `seen_dates` added from archived captures. |
+| 0.2 | 2026-11-27 | **Restatement.** All prints were recomputed. Latest print (23 Nov 2026) before → after: composite 70.0 (partial, RS-SSO only, Jan 2021 = 100) → 115.4 (base week 14 Aug 2023); RS-MID $5,500/kg ok → $5,500/kg carried (stale input excluded after Aug 2025); DED-S $7.5M → $19.0M carried (Electron price unseen for over 24 months; Alpha price withdrawn Sep 2026); DED-M $70.0M → $72.0M (Falcon 9 added). |
 | 0.1 | 2026-11-27 | First publication. Segments, tiers, normalisation, calculation, composite and backfill as specified at launch; admissibility clarifications (§3.1); corrections process; conflicts policy. |

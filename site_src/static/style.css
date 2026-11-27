@@ -144,3 +144,4 @@ footer.site p { margin: 6px 0; max-width: 90ch; }
 }
 table.sources td, table.data td.small, .mono { overflow-wrap: anywhere; }
 table.sources td.mono { min-width: 9ch; }
+.pill { display: inline-block; font-size: 11.5px; padding: 1px 6px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); white-space: nowrap; }

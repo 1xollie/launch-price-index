@@ -30,8 +30,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      HAS_PRIVATE: ${{ secrets.LPI_PRIVATE_DEPLOY_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
+      # Confidential contributor data (tier 1-2) from the private repo, via a read-only deploy key.
+      # Checked out to ./private, which is git-ignored; only aggregated prints leave this job.
+      - name: Check out private store
+        if: env.HAS_PRIVATE == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: 1xollie/lpi-private
+          ssh-key: ${{ secrets.LPI_PRIVATE_DEPLOY_KEY }}
+          path: private
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -49,6 +61,7 @@ jobs:
           git config user.name "lpi-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data outputs archive
+          if git diff --cached --name-only | grep -q '^private/'; then echo "refusing to commit private data"; exit 1; fi
           if git diff --cached --quiet; then echo "no data changes"; else
             git commit -m "Weekly run $(date -u +%F): data and prints"
             git pull --rebase origin main && git push origin HEAD:main

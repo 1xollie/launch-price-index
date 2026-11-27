@@ -48,6 +48,14 @@ def tier_label(pool):
             "4": "Tier 4 · expert assessment"}.get(pool or "", "No data")
 
 
+FLAG_TEXT = {"low_n": "low n (<3 tier 1–2)", "stale": "stale input (>12 months unseen)",
+             "lt4_contributors": "<4 contributors, equal weights", "suppressed_confidential": "withheld"}
+
+
+def flagtext(f):
+    return FLAG_TEXT.get(f, f)
+
+
 def tier_short(pool):
     return {"1-2": "T1–2", "3": "T3", "4": "T4"}.get(pool or "", "—")
 
@@ -142,7 +150,7 @@ def build(cfg: dict, res: dict) -> None:
     for f in STATIC.iterdir():
         shutil.copy(f, SITE / f.name)
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html"]))
-    env.filters.update(money=fmt_money, tier_label=tier_label, tier_short=tier_short)
+    env.filters.update(money=fmt_money, tier_label=tier_label, tier_short=tier_short, flagtext=flagtext)
     obs_rows = {r["obs_id"]: r for r in read_csv(DATA / "observations.csv")}
     obs_by_id = {o.id: o for o in res["obs"]}
     log = read_csv(DATA / "scrape_log.csv")
@@ -168,8 +176,9 @@ def build(cfg: dict, res: dict) -> None:
                       "gov": s.endswith("-GOV"), "base": res["bases"].get(s)})
 
     comp = res["composite"]
-    comp_pts = [(c["date"], c["value"], "ok" if c["status"] in ("ok", "partial") else "cf", None) for c in comp]
-    common = dict(cfg=cfg, print_date=print_date, as_of=res["as_of"], last_run=last_run,
+    comp_pts = [(c["date"], c["value"], "ok" if c["status"] == "ok" else "cf", None) for c in comp
+                if res["base_date"] and c["date"] >= res["base_date"]]
+    common = dict(cfg=cfg, print_date=print_date, base_date=res["base_date"], as_of=res["as_of"], last_run=last_run,
                   scraper_failures=[r for r in latest_log if r["status"] == "failed"],
                   version=cfg["version"], live=print_date >= dt.date.fromisoformat(str(cfg["live_from"])))
 
@@ -187,17 +196,22 @@ def build(cfg: dict, res: dict) -> None:
         last = recs[-1]
         src_ids = last["input_ids"] or ([] if not last.get("carried_from") else next(
             (r["input_ids"] for r in reversed(recs) if r["date"] == last["carried_from"]), []))
-        inputs = []
+        inputs, n_conf = [], 0
         for i in src_ids:
             o = obs_by_id[i]
+            if o.confidential:
+                n_conf += 1
+                continue
             inputs.append({"id": i, "row": obs_rows[i], "usd": o.usd.get(m), "native": fmt_native(obs_rows[i])})
         pts = [(r["date"], r["value"], r["status"], r["tier_pool"]) for r in recs]
         table = list(reversed(recs))[:104]
-        render("series.html", f"series/{s}.html", c=c, others=others, inputs=inputs, table=table,
+        render("series.html", f"series/{s}.html", c=c, others=others, inputs=inputs, table=table, n_conf=n_conf,
                chart=chart_svg(pts, c["unit"], f"chart-{s}"), metric_label=metrics[m][0])
 
     groups = {"used": [], "outside": [], "excluded": []}
     for o in res["obs"]:
+        if o.confidential:
+            continue
         r = obs_rows[o.id]
         item = {"o": o, "r": r, "native": fmt_native(r),
                 "usd": o.usd.get("usd_per_kg_100") if o.service == "rideshare" else o.usd.get("usd_per_launch"),

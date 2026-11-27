@@ -59,7 +59,8 @@ def _clean_money(v: str) -> str:
     return f"{float(s) * mult:.0f}" if s else ""
 
 
-def build_row(f: dict, rows: list[dict], vehicles: list[dict], added_by: str) -> tuple[dict, dict | None, list[str]]:
+def build_row(f: dict, rows: list[dict], vehicles: list[dict], added_by: str,
+              private: bool = False) -> tuple[dict, dict | None, list[str]]:
     errs = []
     r = {c: "" for c in OBS_COLS}
     r.update({k: v for k, v in f.items() if k in OBS_COLS})
@@ -91,9 +92,15 @@ def build_row(f: dict, rows: list[dict], vehicles: list[dict], added_by: str) ->
         errs.append("Service must be rideshare or dedicated")
     if r["tier"] not in ("1", "2", "3", "4"):
         errs.append("Data tier must be 1, 2, 3 or 4")
+    if not private and r["tier"] == "2":
+        errs.append("Firm quotes (tier 2) are contributor data: add them in the private repository "
+                    "(1xollie/lpi-private), never here. This issue is public: consider deleting it.")
+    if private and not r.get("archive_url"):
+        errs.append("Private entries need a private copy of the document (path in the private repo, or a private link) "
+                    "in 'Archive URL'; it is never sent to the Wayback Machine")
     if r["currency"] not in ("USD", "EUR"):
         errs.append("Currency must be USD or EUR")
-    if r["source_url"] and not r["source_url"].startswith("http"):
+    if r["source_url"] and not private and not r["source_url"].startswith("http"):
         errs.append("Source URL must start with http")
     if r["service"] == "rideshare":
         if r["orbit"] not in ("SSO", "MID"):
@@ -124,25 +131,37 @@ def build_row(f: dict, rows: list[dict], vehicles: list[dict], added_by: str) ->
         r["notes"] = (r["notes"] + " Multi-launch bundle: split evenly per launch.").strip()
     # --- id
     base = re.sub(r"[^A-Z0-9]", "", r["provider"].upper())[:3] or "OBS"
-    stem = f"MAN-{base}-{r['price_date'].replace('-', '')}" if r["price_date"] else "MAN-" + base
+    prefix = "CONF" if private else "MAN"
+    stem = f"{prefix}-{base}-{r['price_date'].replace('-', '')}" if r["price_date"] else f"{prefix}-{base}"
     n, existing = 1, {x["obs_id"] for x in rows}
     while f"{stem}-{n}" in existing:
         n += 1
     r["obs_id"] = f"{stem}-{n}"
     r["status"] = "active"
     r["recorded_on"] = r["capture_date"] = today().isoformat()
-    r["source_type"] = r.get("source_type") or "primary"
+    r["seen_dates"] = ""
+    r["source_type"] = r.get("source_type") or ("contributor" if private else "primary")
     r["added_by"] = added_by
     return r, new_vehicle, errs
 
 
-def add_from_text(body: str, added_by: str = "form", archive: bool = True) -> tuple[dict | None, list[str]]:
+def add_from_text(body: str, added_by: str = "form", archive: bool = True,
+                  private_path=None) -> tuple[dict | None, list[str]]:
+    """Add to the public ledger, or (private_path given) to the private contributions file."""
+    from pathlib import Path
     f = parse_issue(body)
-    rows = read_csv(DATA / "observations.csv")
+    target = Path(private_path) if private_path else DATA / "observations.csv"
+    rows = read_csv(target)
     vehicles = read_csv(DATA / "vehicles.csv")
-    row, new_vehicle, errs = build_row(f, rows, vehicles, added_by)
+    row, new_vehicle, errs = build_row(f, rows, vehicles, added_by, private=bool(private_path))
+    if private_path and new_vehicle:
+        errs.append("Add new vehicles via the public form or data/vehicles.csv first (capacities are public)")
     if errs:
         return None, errs
+    if private_path:
+        rows.append(row)
+        write_csv(target, rows, OBS_COLS)           # private: never archived publicly
+        return row, []
     if archive and not row.get("archive_url"):
         row["archive_url"] = save_page_now(row["source_url"]) or ""
         if not row["archive_url"]:

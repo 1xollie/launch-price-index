@@ -1,14 +1,14 @@
 {
   "as_of": "2026-11-27",
   "print_date": "2026-11-23",
-  "methodology_version": "0.1",
+  "methodology_version": "0.2",
+  "composite_base_week": "2023-08-14",
   "composite": {
     "date": "2026-11-23",
-    "value": 70.0,
+    "value": 115.4,
     "real_value": null,
-    "status": "partial",
-    "segments_included": "RS-SSO",
-    "segment_status": "RS-SSO:ok RS-MID:ok DED-S:ok DED-M:ok",
+    "status": "contains_carried",
+    "segment_status": "RS-SSO:ok RS-MID:insufficient_data DED-S:insufficient_data DED-M:ok",
     "data_label": "reconstructed"
   },
   "series": {
@@ -22,6 +22,9 @@
       "n_inputs": 1,
       "n_contributors": 1,
       "carried_from": null,
+      "flags": [
+        "lt4_contributors"
+      ],
       "input_ids": [
         "SPX-RS-SSO-20260101"
       ],
@@ -31,70 +34,74 @@
       "value": 5500,
       "real_value": null,
       "unit": "USD/kg",
-      "status": "ok",
+      "status": "insufficient_data",
       "data_label": "reconstructed, tier 3",
       "tier_pool": "3",
-      "n_inputs": 1,
-      "n_contributors": 1,
-      "carried_from": null,
-      "input_ids": [
-        "SPX-RS-MID-20230810"
-      ],
+      "n_inputs": 0,
+      "n_contributors": 0,
+      "carried_from": "2025-08-04",
+      "flags": [],
+      "input_ids": [],
       "metric": "usd_per_kg_100"
     },
     "DED-S": {
-      "value": 7500000,
+      "value": 19000000,
       "real_value": null,
       "unit": "USD",
-      "status": "ok",
+      "status": "insufficient_data",
       "data_label": "reconstructed, tier 3",
       "tier_pool": "3",
-      "n_inputs": 1,
-      "n_contributors": 1,
-      "carried_from": null,
-      "input_ids": [
-        "RKL-ELE-20240623"
-      ],
+      "n_inputs": 0,
+      "n_contributors": 0,
+      "carried_from": "2026-08-31",
+      "flags": [],
+      "input_ids": [],
       "metric": "usd_per_launch"
     },
     "DED-M": {
-      "value": 70000000,
+      "value": 72000000,
       "real_value": null,
       "unit": "USD",
       "status": "ok",
       "data_label": "reconstructed, tier 3",
       "tier_pool": "3",
-      "n_inputs": 1,
-      "n_contributors": 1,
+      "n_inputs": 2,
+      "n_contributors": 2,
       "carried_from": null,
+      "flags": [
+        "lt4_contributors"
+      ],
       "input_ids": [
+        "SPX-F9-20260224",
         "RKL-NEU-20261109"
       ],
       "metric": "usd_per_launch"
     },
     "DED-M-GOV": {
-      "value": null,
+      "value": 96000000,
       "real_value": null,
       "unit": "USD",
       "status": "insufficient_data",
-      "data_label": "reconstructed",
-      "tier_pool": null,
+      "data_label": "reconstructed, tier 1-2",
+      "tier_pool": "1-2",
       "n_inputs": 0,
       "n_contributors": 0,
-      "carried_from": null,
+      "carried_from": "2026-07-06",
+      "flags": [],
       "input_ids": [],
       "metric": "usd_per_launch"
     },
     "DED-S-GOV": {
-      "value": null,
+      "value": 22000000,
       "real_value": null,
       "unit": "USD",
       "status": "insufficient_data",
-      "data_label": "reconstructed",
-      "tier_pool": null,
+      "data_label": "reconstructed, tier 1-2",
+      "tier_pool": "1-2",
       "n_inputs": 0,
       "n_contributors": 0,
-      "carried_from": null,
+      "carried_from": "2025-05-12",
+      "flags": [],
       "input_ids": [],
       "metric": "usd_per_launch"
     }

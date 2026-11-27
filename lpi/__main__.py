@@ -5,7 +5,9 @@
   python -m lpi refresh       refresh ECB FX, US CPI, GCAT
   python -m lpi scrape        run list-price scrapers only
   python -m lpi archive       request Wayback snapshots for observations that lack one
-  python -m lpi add FILE      add an observation from issue-form text in FILE
+  python -m lpi add FILE [WHO] [--private=PATH]
+                              add an observation from issue-form text in FILE
+                              (--private: to the private contributions file, never archived publicly)
 """
 from __future__ import annotations
 
@@ -76,14 +78,20 @@ def main(argv: list[str]) -> int:
         print(f"computed {len(res['prints'])} prints to {res['dates'][-1]}")
     elif cmd == "add":
         from .add_price import add_from_text
-        body = open(argv[1], encoding="utf-8").read()
-        who = argv[2] if len(argv) > 2 else "form"
-        row, errs = add_from_text(body, added_by=who)
+        args = [a for a in argv[1:] if not a.startswith("--private=")]
+        priv = next((a.split("=", 1)[1] for a in argv[1:] if a.startswith("--private=")), None)
+        body = open(args[0], encoding="utf-8").read()
+        who = args[1] if len(args) > 1 else "form"
+        row, errs = add_from_text(body, added_by=who, private_path=priv)
         if errs:
             print("REJECTED:\n- " + "\n- ".join(errs))
             return 2
-        print(f"ADDED {row['obs_id']} ({row['provider']} {row['vehicle']}, tier {row['tier']}, {row['price_date']})"
-              f"\narchive: {row['archive_url'] or 'pending'}")
+        if priv:
+            print(f"ADDED {row['obs_id']} to the private store (tier {row['tier']}, {row['price_date']}). "
+                  "It enters the index on the next publish run.")
+        else:
+            print(f"ADDED {row['obs_id']} ({row['provider']} {row['vehicle']}, tier {row['tier']}, {row['price_date']})"
+                  f"\narchive: {row['archive_url'] or 'pending'}")
     else:
         print(__doc__)
         return 1

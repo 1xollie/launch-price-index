@@ -106,7 +106,7 @@ class TestNormalisation:
         assert u.median_mass("V", D(2026, 2, 15)) is None                  # fewer than 3 launches
 
     def test_real_series_uses_cpi(self):
-        res = compute(CFG, as_of=D(2021, 2, 1), rows=[obs_row("r", price_date="2020-01-06")], vehicles=VEH,
+        res = compute(CFG, as_of=D(2021, 2, 1), rows=[obs_row("r", price_date="2020-12-28")], vehicles=VEH,
                       fx=FX_FIXTURE, cpi=CPI([{"month": "2021-01", "cpi": "100"}]), util=Utilisation([]))
         r = res["results"]["DED-S"]["usd_per_launch"]
         jan = [x for x in r if x["date"].month == 1 and x["date"].year == 2021]
@@ -242,10 +242,22 @@ class TestInsufficientData:
         assert cf["status"] == "insufficient_data" and cf["value"] == 10_000_000
         assert cf["carried_from"] == D(2026, 1, 26) and cf["n_inputs"] == 0
 
-    def test_single_tier1_with_no_tier3_is_insufficient(self):
+    def test_single_tier1_with_no_lower_tier_prints_low_n(self):
+        # v0.2: no tier 3/4 exists -> print from the 1-2 available tier 1-2 inputs, flagged low_n
         rows = [obs_row("g", tier=1, government="Y", price_date="2026-03-02")]
         recs = run_series(load(rows), [D(2026, 3, 9)], usd, CALC, 500_000)
-        assert recs[0]["status"] == "insufficient_data"
+        assert recs[0]["status"] == "ok" and recs[0]["value"] == 10_000_000
+        assert "low_n" in recs[0]["flags"] and recs[0]["tier_pool"] == "1-2"
+
+    def test_low_n_not_used_when_tier3_exists(self):
+        rows = [obs_row("g", tier=1, provider="A", launch_price=50, price_date="2026-03-02"),
+                obs_row("l", tier=3, provider="B", launch_price=10)]
+        p = compute_print(load(rows), D(2026, 3, 9), usd, CALC)
+        assert p["tier_pool"] == "3" and "low_n" not in p["flags"]
+
+    def test_low_n_switch_off_restores_v01(self):
+        rows = [obs_row("g", tier=1, price_date="2026-03-02")]
+        assert compute_print(load(rows), D(2026, 3, 9), usd, {**CALC, "low_n_fallback": False}) is None
 
 
 # ------------------------------------------------------------------ rounding
@@ -255,3 +267,107 @@ def test_rounding_steps():
     assert round_to(6_449.9, 100) == 6_400
     assert round_to(6_450, 100) == 6_500
     assert round_to(None, 100) is None
+
+
+# ------------------------------------------------------------------ v0.2: staleness
+class TestStaleness:
+    def test_stale_after_12_months_unseen(self):
+        rows = [obs_row("a", price_date="2024-01-01")]
+        p = compute_print(load(rows), D(2025, 3, 3), usd, CALC)
+        assert p["input_ids"] == ["a"] and "stale" in p["flags"] and p["stale_ids"] == ["a"]
+
+    def test_excluded_after_24_months_unseen(self):
+        rows = [obs_row("a", price_date="2024-01-01")]
+        assert compute_print(load(rows), D(2026, 1, 5), usd, CALC) is None
+
+    def test_age_measured_from_last_confirmation(self):
+        rows = [obs_row("a", price_date="2024-01-01", seen_dates="2025-06-01", last_confirmed="")]
+        p = compute_print(load(rows), D(2026, 1, 5), usd, CALC)
+        assert p["input_ids"] == ["a"] and "stale" not in p["flags"]
+
+    def test_confirmation_after_print_date_does_not_count(self):
+        # point-in-time: a confirmation in 2026 can't refresh a 2025 print
+        rows = [obs_row("a", price_date="2022-01-03", last_confirmed="2026-11-27")]
+        assert compute_print(load(rows), D(2025, 1, 6), usd, CALC) is None
+
+    def test_carry_forward_after_exclusion(self):
+        rows = [obs_row("a", price_date="2023-01-02")]
+        recs = run_series(load(rows), [D(2023, 1, 2), D(2025, 1, 6)], usd, CALC, 500_000)
+        assert recs[1]["status"] == "insufficient_data" and recs[1]["value"] == 10_000_000
+
+
+# ------------------------------------------------------------------ v0.2: capacity basis
+def test_reusable_capacity_used_for_bands():
+    veh = VEH + [{"vehicle": "F9", "provider": "S", "leo_capacity_kg": "22800", "reusable_leo_capacity_kg": "17500"}]
+    o, = [x for x in load_observations(CFG, FX_FIXTURE, rows=[obs_row("f", vehicle="F9", launch_price=70_000_000)],
+                                       vehicles=veh)]
+    assert o.series == "DED-M" and o.usd["usd_per_kg_capacity"] == pytest.approx(4000)
+    o2, = load([obs_row("b", vehicle="BIG")])                               # no reusable figure -> published
+    assert o2.series is None
+
+
+# ------------------------------------------------------------------ v0.2: contributor flag
+def test_lt4_contributors_always_flagged():
+    p = compute_print(load([obs_row("a")]), D(2026, 3, 9), usd, CALC)
+    assert "lt4_contributors" in p["flags"]
+
+
+# ------------------------------------------------------------------ v0.2: composite rebasing
+def test_composite_rebased_to_first_full_week():
+    rows = [obs_row("ss", service="rideshare", orbit="SSO", launch_price="", per_kg_price=5000, price_date="2026-01-05"),
+            obs_row("mi", service="rideshare", orbit="MID", launch_price="", per_kg_price=6000, price_date="2026-01-19"),
+            obs_row("ds", launch_price=10_000_000, price_date="2026-01-05"),
+            obs_row("dm", vehicle="M", launch_price=50_000_000, price_date="2026-01-05"),
+            obs_row("dm2", vehicle="M", launch_price=60_000_000, price_date="2026-02-02")]
+    cfg = {**CFG, "composite": {**CFG["composite"], "base_week": "auto"}}
+    res = compute(cfg, as_of=D(2026, 2, 9), rows=rows, vehicles=VEH, fx=FX_FIXTURE, cpi=CPI([]), util=Utilisation([]))
+    assert res["base_date"] == D(2026, 1, 19)
+    comp = {c["date"]: c for c in res["composite"]}
+    assert comp[D(2026, 1, 12)]["value"] is None and comp[D(2026, 1, 12)]["status"] == "before_base"
+    assert comp[D(2026, 1, 19)]["value"] == 100.0
+    # DED-M +20% with weight 0.25 -> 105.0
+    assert comp[D(2026, 2, 2)]["value"] == 105.0
+
+
+# ------------------------------------------------------------------ v0.2: confidentiality
+class TestConfidentiality:
+    def _res(self, n_private):
+        pub = [obs_row("pub", tier=3, provider="L", launch_price=5_000_000)]
+        priv = [obs_row(f"CONF-{i}", tier=2, provider=f"C{i}", launch_price=10_000_000 + i, price_date="2026-03-02")
+                for i in range(n_private)]
+        from lpi.normalise import load_observations as lo
+        obs = lo(CFG, FX_FIXTURE, rows=pub, vehicles=VEH, private=priv)
+        return obs
+
+    def test_private_rows_marked(self):
+        obs = self._res(3)
+        assert [o.confidential for o in obs] == [False, True, True, True]
+
+    def test_suppressed_with_too_few_private_contributors(self, monkeypatch):
+        import lpi.index as ix
+        priv = [obs_row(f"CONF-{i}", tier=2, provider=f"C{i}", launch_price=20_000_000, price_date="2026-03-02")
+                for i in range(2)]
+        monkeypatch.setattr(ix, "load_observations",
+                            lambda cfg, fx, rows=None, vehicles=None: load_observations(cfg, fx, rows=rows, vehicles=vehicles, private=priv))
+        res = ix.compute(CFG, as_of=D(2026, 6, 15), rows=[], vehicles=VEH, fx=FX_FIXTURE, cpi=CPI([]), util=Utilisation([]))
+        recs = {r["date"]: r for r in res["results"]["DED-S"]["usd_per_launch"]}
+        r = recs[D(2026, 3, 9)]
+        assert r["status"] == "suppressed_confidential" and r["value"] is None
+        # weeks after the window would carry the withheld value: they are withheld too
+        late = recs[D(2026, 6, 15)]
+        assert late["carried_from"] == D(2026, 5, 25) and late["status"] == "suppressed_confidential"
+        assert late["value"] is None
+
+    def test_published_with_three_private_contributors_and_ids_masked(self, monkeypatch, tmp_path):
+        import lpi.index as ix
+        priv = [obs_row(f"CONF-{i}", tier=2, provider=f"C{i}", launch_price=v, price_date="2026-03-02")
+                for i, v in enumerate((10_000_000, 11_000_000, 12_000_000))]
+        monkeypatch.setattr(ix, "load_observations",
+                            lambda cfg, fx, rows=None, vehicles=None: load_observations(cfg, fx, rows=rows, vehicles=vehicles, private=priv))
+        monkeypatch.setattr(ix, "OUT", tmp_path)
+        res = ix.compute(CFG, as_of=D(2026, 3, 9), rows=[], vehicles=VEH, fx=FX_FIXTURE, cpi=CPI([]), util=Utilisation([]))
+        r = res["results"]["DED-S"]["usd_per_launch"][-1]
+        assert r["status"] == "ok" and r["value"] == 11_000_000 and r["tier_pool"] == "1-2"
+        ix.write_outputs(CFG, res)
+        text = "".join(f.read_text() for f in tmp_path.iterdir())
+        assert "CONF-" not in text and "confidential" in text

@@ -91,6 +91,13 @@ class Obs:
     flags: list = field(default_factory=list)
     series: str | None = None                       # e.g. RS-SSO, DED-M, DED-S-GOV
     exclusion: str | None = None                    # why an active row can't be used
+    seen: list = field(default_factory=list)        # dates the price was seen as current
+    confidential: bool = False                      # contributor data from the private store
+
+    def last_seen(self, on: dt.date) -> dt.date | None:
+        """Latest date on or before `on` when this price was seen as current."""
+        past = [x for x in self.seen if x <= on]
+        return max(past) if past else None
 
 
 def rideshare_price(block_price, block_mass, per_kg, mass: float) -> float | None:
@@ -129,9 +136,28 @@ def segment_for(cfg: dict, service: str, orbit: str, capacity_kg: float | None) 
     return None
 
 
+def banding_capacity(cfg: dict, v: dict | None) -> float | None:
+    """Capacity used for segment bands and USD/kg at full capacity: reusable where one exists (v0.2)."""
+    if not v:
+        return None
+    if cfg.get("capacity_basis", "published") == "reusable_where_available" and num(v.get("reusable_leo_capacity_kg")):
+        return num(v["reusable_leo_capacity_kg"])
+    return num(v.get("leo_capacity_kg"))
+
+
+def private_rows(cfg: dict) -> list[dict]:
+    """Contributor data from the private repository checkout, if present (never committed publicly)."""
+    from .common import ROOT
+    path = ROOT / cfg.get("confidentiality", {}).get("private_dir", "private") / "contributions.csv"
+    return read_csv(path)
+
+
 def load_observations(cfg: dict, fx: FX, rows: list[dict] | None = None,
-                      vehicles: list[dict] | None = None) -> list[Obs]:
+                      vehicles: list[dict] | None = None, private: list[dict] | None = None) -> list[Obs]:
+    if private is None:                 # real run: load the private store; explicit rows (tests): none
+        private = private_rows(cfg) if rows is None else []
     rows = rows if rows is not None else read_csv(DATA / "observations.csv")
+    rows = [dict(r, _confidential="") for r in rows] + [dict(r, _confidential="Y") for r in (private or [])]
     vehicles = vehicles if vehicles is not None else read_csv(DATA / "vehicles.csv")
     veh = {v["vehicle"]: v for v in vehicles}
     ref = cfg["normalisation"]["rideshare_reference_kg"]
@@ -143,7 +169,10 @@ def load_observations(cfg: dict, fx: FX, rows: list[dict] | None = None,
                 service=r["service"].strip().lower(), orbit=(r.get("orbit") or "").strip().upper(),
                 government=str(r.get("government", "")).strip().upper() in ("Y", "YES", "TRUE", "1"),
                 tier=tier, price_date=d(r.get("price_date")), capture_date=d(r.get("capture_date")),
-                valid_to=d(r.get("valid_to")), active=r.get("status", "active").strip().lower() == "active")
+                valid_to=d(r.get("valid_to")), active=r.get("status", "active").strip().lower() == "active",
+                confidential=r.get("_confidential") == "Y")
+        o.seen = sorted({x for x in [o.price_date, d(r.get("last_confirmed"))]
+                         + [d(t) for t in (r.get("seen_dates") or "").split()] if x})
         if not o.active:
             out.append(o)
             continue
@@ -174,8 +203,7 @@ def load_observations(cfg: dict, fx: FX, rows: list[dict] | None = None,
                     o.exclusion = "no per-launch price"
                 else:
                     o.usd["usd_per_launch"] = p * o.fx_rate
-                v = veh.get(o.vehicle)
-                cap = num(v["leo_capacity_kg"]) if v else None
+                cap = banding_capacity(cfg, veh.get(o.vehicle))
                 if cap is None and o.exclusion is None:
                     o.exclusion = f"vehicle '{o.vehicle}' missing from data/vehicles.csv"
                 if cap and p is not None:

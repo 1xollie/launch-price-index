@@ -36,7 +36,7 @@
 <footer class="site">
   <div class="wrap">
     <p>Launch Price Index · methodology v{{ version }} · print dated {{ print_date }} · built {{ as_of }}.
-    Prints before {{ cfg.live_from }} are reconstructed from archived sources.</p>
+    Prints before {{ cfg.live_from }} are reconstructed from archived sources. Composite: 100 = week of {{ base_date }}.</p>
     <p>List prices (tier 3) are what providers publish, not what customers pay. Launch log and payload masses: data from GCAT (J. McDowell, <a href="https://planet4589.org/space/gcat/">planet4589.org/space/gcat</a>), CC-BY. FX: ECB euro reference rates. CPI: US BLS CPI-U via FRED.</p>
     <p><a href="{{ root }}data/prints.csv">prints.csv</a> · <a href="{{ root }}data/composite.csv">composite.csv</a> · <a href="{{ root }}data/observations.csv">observations.csv</a> · <a href="{{ root }}data/latest.json">latest.json</a> · <a href="https://github.com/1xollie/launch-price-index">source code</a></p>
   </div>

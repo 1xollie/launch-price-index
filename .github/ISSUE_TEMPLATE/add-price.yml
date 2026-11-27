@@ -7,6 +7,8 @@ body:
     attributes:
       value: |
         One price per form. Only add what the source actually says: never estimate. Fields marked * are required.
+        **This form and its issue are public.** Firm quotes and any contract data a contributor gave you in confidence
+        go in the private repository (1xollie/lpi-private → "Add a confidential price"), never here.
         Prices exclude deployers, broker margin, transfer, insurance, rebooking fees, extra mass and taxes.
   - type: input
     attributes: {label: Provider, placeholder: "e.g. Rocket Lab"}
@@ -25,7 +27,7 @@ body:
   - type: dropdown
     attributes:
       label: Data tier
-      options: ["3 - published list price", "1 - executed contract", "2 - firm quote", "4 - documented expert assessment with written reasoning"]
+      options: ["3 - published list price", "1 - executed contract (publicly disclosed)", "4 - documented expert assessment with written reasoning"]
     validations: {required: true}
   - type: dropdown
     attributes: {label: Currency, options: [USD, EUR]}
