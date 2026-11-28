@@ -1,6 +1,6 @@
-# Launch Price Index — Methodology v0.4
+# Launch Price Index — Methodology v0.4.1
 
-*Status: v0.4, published 27 November 2026 (supersedes v0.1–v0.3 of the same date). Administrator: Launch Price Index, London. Parameters live in
+*Status: v0.4.1, published 28 November 2026 (supersedes v0.1–v0.4). Administrator: Launch Price Index, London. Parameters live in
 [`config/methodology.yaml`](https://github.com/1xollie/launch-price-index/blob/main/config/methodology.yaml);
 the code that implements each rule is linked in [Implementation](#implementation).*
 
@@ -141,7 +141,9 @@ chain-linked week to week on **matched providers**, meaning those contributing i
 - level this week = level last week × link;
 - a provider **entering or exiting** doesn't move the level. With no matched provider the link is 1. Each entry or exit
   is logged as a **composition change** and shown on the segment page;
-- in carried-forward weeks, and weeks with no value, the level is held. The next print links to the last print.
+- in carried-forward weeks, and weeks with no value, the level is held. Because no input qualifies in those weeks,
+  every provider has **exited** (its price expired or was withdrawn). The next print is a re-entry and a no-move link,
+  even if the returning provider is the same.
 
 The real index level is the nominal level deflated by US CPI relative to the base week's month.
 
@@ -232,6 +234,7 @@ disclosed publicly. The administrator never trades on its own account.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.1 | 2026-11-28 | **Fix: re-entry after expiry is a no-move link** (§6.6). Previously, a segment returning from carried weeks was linked to its last print, so SpaceX's return to RS-MID on 30 Nov 2026 would have booked $5,500→$7,000 (+27%) in one week. Now the provider is logged as exiting when its price expires (RS-MID: SpaceX exited 2025-08-11) and re-entering when it returns. No published value or index level changes in the restated history. |
 | 0.4 | 2026-11-27 | **Chain-linked segment index levels** (§6.6). Segment indices move only on price changes of providers present in both weeks; entries and exits are no-move links, logged as composition changes. Segment USD prints are unchanged. |
 | 0.4 | 2026-11-27 | **Chain-linked composite** (§7). The composite chains segment index links over segments live in both weeks, so segments dropping out or rejoining are no-move links. Real index levels: the nominal level deflated by CPI. |
 | 0.4 | 2026-11-27 | **Restatement.** The composite and segment index history is recomputed. Logged composition changes: DED-S, Rocket Lab (Electron) entered 2024-06-24 and Firefly Aerospace (Alpha) exited 2026-09-07; DED-M, Rocket Lab (Neutron) entered 2026-11-09; composite, RS-MID dropped out 2025-11-10. Latest print (23 Nov 2026), v0.3 → v0.4: composite 97.1 → 116.7 (reweighted; RS-SSO 127.3, DED-S 122.2, DED-M 110.4). USD prints unchanged. |

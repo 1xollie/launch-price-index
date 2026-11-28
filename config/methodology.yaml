@@ -1,10 +1,10 @@
-# Launch Price Index: methodology parameters (v0.4)
+# Launch Price Index: methodology parameters (v0.4.1)
 #
 # Every number the calculation uses lives here. To change a rule, change it here,
 # add a changelog entry in docs/methodology.md, and the next run will recompute
 # every print from scratch.
 
-version: "0.4"
+version: "0.4.1"
 
 # Weekly prints are dated each Monday (ISO week start), computed from data
 # whose price date is on or before that Monday.

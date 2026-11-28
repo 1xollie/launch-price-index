@@ -127,7 +127,14 @@ def compute(cfg: dict, as_of: dt.date | None = None, rows=None, vehicles=None, f
                 else:
                     levels[s][i] = levels[s][i - 1]
                 if r["status"] != "ok":
-                    continue                           # carried / no value: level held
+                    # carried / no value: level held. No input qualifies, so every provider has exited
+                    # (price expired or withdrawn); the next print is a re-entry, not a matched link (v0.4.1).
+                    if prev:
+                        changes.append({"date": r["date"], "series": s, "event": "composition_change",
+                                        "entered": "", "exited": "; ".join(prev_lab[p] for p in sorted(prev)),
+                                        "matched": "", "link": 1.0})
+                        prev, prev_lab = {}, {}
+                    continue
                 cur = {c["provider"]: (c["value"], c["raw_weight"]) for c in r["contributors"]}
                 lab = {c["provider"]: label(c) for c in r["contributors"]}
                 if prev is not None:

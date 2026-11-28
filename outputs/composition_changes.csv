@@ -1,4 +1,5 @@
 date,series,event,entered,exited,matched,link
+2025-08-11,RS-MID,composition_change,,SpaceX (Falcon 9),,1.0
 2024-06-24,DED-S,composition_change,Rocket Lab (Electron),,Firefly Aerospace (Alpha),1.0
 2026-09-07,DED-S,composition_change,,Firefly Aerospace (Alpha),Rocket Lab (Electron),1.0
 2026-11-09,DED-M,composition_change,Rocket Lab (Neutron),,SpaceX (Falcon 9),1.0

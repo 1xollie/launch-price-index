@@ -499,3 +499,18 @@ class TestChainedIndex:
         assert comp[D(2026, 2, 2)]["value"] == 100.0 and comp[D(2026, 2, 2)]["flags"] == ""
         ev = [c for c in res["changes"] if c["series"] == "LPI-COMP"]
         assert [(e["exited"], e["entered"]) for e in ev] == [("DED-S", ""), ("", "DED-S")]
+
+
+def test_reentry_after_expiry_is_no_move():
+    """v0.4.1: a provider whose price expired (segment carried) and returns at a new price re-enters: no move."""
+    rows = _seg_rows([obs_row("a", provider="RocketLab", vehicle="V", launch_price=10_000_000, price_date="2024-01-01",
+                              seen_dates="2026-01-05"),
+                      obs_row("b", provider="RocketLab", vehicle="V", launch_price=13_000_000, price_date="2028-03-06")])
+    res, seg, comp = _run(rows, D(2028, 3, 13))
+    gone = seg[D(2028, 1, 10)]                                       # last seen 2026-01-05 + 24 months -> carried
+    assert gone["status"] == "insufficient_data" and gone["index_level"] == 100.0
+    back = seg[D(2028, 3, 6)]
+    assert back["status"] == "ok" and back["value"] == 13_000_000
+    assert back["index_level"] == 100.0                              # not +30%
+    ev = [(c["date"], c["exited"], c["entered"]) for c in res["changes"] if c["series"] == "DED-S"]
+    assert ev == [(D(2028, 1, 10), "RocketLab (V)", ""), (D(2028, 3, 6), "", "RocketLab (V)")]
