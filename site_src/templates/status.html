@@ -1,34 +1,39 @@
 {% extends "base.html" %}
-{% block title %}Status · Launch Price Index{% endblock %}
+{% block title %}Status · {{ site.name }}{% endblock %}
 {% block main %}
-<h1>Status</h1>
-<p class="lede">Scraper health and the review queue. A failed scraper never changes a price: last week's value stands until the problem is fixed.</p>
-
-<h2 class="section">Scraper runs</h2>
+<div class="wrap page-head">
+  <p class="kicker">Status</p>
+  <h1>Scraper health and the review queue</h1>
+  <p class="lede">A failed scraper never changes a price: last week's value stands until the problem is fixed. Nothing in the review queue is removed automatically.</p>
+</div>
+<div class="wrap">
+<h2 class="h-sec" id="runs">Scraper runs</h2>
 {% if log %}
 <div class="scroll">
-<table class="data compact">
+<table class="data">
   <thead><tr><th>Run</th><th>Scraper</th><th>Status</th><th>Detail</th><th>Values read</th><th>Snapshot</th></tr></thead>
   <tbody>{% for r in log %}
-  <tr><td class="mono">{{ r.run_date }}</td><td>{{ r.scraper }}</td>
-      <td>{% if r.status == "failed" %}<span class="flag">failed</span>{% elif r.status == "changed" %}<span class="flag info">changed</span>{% else %}ok{% endif %}</td>
-      <td class="small">{{ r.detail }}</td><td class="small mono">{{ r.values }}</td>
-      <td class="small">{% if r.archive_url %}<a href="{{ r.archive_url }}">archive</a> {% endif %}{% if r.local_snapshot %}<span class="mono">{{ r.sha256[:10] }}</span>{% endif %}</td></tr>
+  <tr><td class="mono nowrap">{{ r.run_date }}</td><td>{{ r.scraper }}</td>
+      <td>{% if r.status == "failed" %}<span class="flag">failed</span>{% elif r.status == "changed" %}<span class="flag">changed</span>{% else %}ok{% endif %}</td>
+      <td>{{ r.detail }}</td><td class="mono small">{{ r["values"] }}</td>
+      <td class="small">{% if r.archive_url %}<a href="{{ r.archive_url }}">archive</a> {% endif %}{% if r.local_snapshot %}<span class="mono" title="SHA-256 {{ r.sha256 }} · {{ r.local_snapshot }}">{{ r.sha256[:10] }}</span>{% endif %}</td></tr>
   {% endfor %}</tbody>
 </table>
 </div>
-{% else %}<p class="muted">No scraper runs yet.</p>{% endif %}
+{% else %}<p class="empty">No scraper runs yet.</p>{% endif %}
 
-<h2 class="section">Review queue</h2>
-<p>Outliers beyond 3 MAD, observations that can't be used, and cases where the 25% contributor cap could not apply. Nothing here is removed automatically.</p>
+<h2 class="h-sec" id="review">Review queue</h2>
+<p class="measure">Outliers beyond {{ cfg.calculation.outlier_mad_multiple|round|int }} MAD, observations that can't be used, and cases where the {{ (cfg.calculation.contributor_cap * 100)|round|int }}% contributor cap could not apply.</p>
 <div class="scroll">
-<table class="data compact">
+<table class="data">
   <thead><tr><th>Type</th><th>Series</th><th>Observation</th><th>Weeks</th><th>Detail</th></tr></thead>
   <tbody>{% for r in review %}
-  <tr><td>{{ r.type|replace("_", " ") }}</td><td>{{ r.series }}</td><td class="mono">{{ r.obs_id }}</td>
-      <td class="mono small">{{ r.first_week }}{% if r.last_week and r.last_week != r.first_week %} → {{ r.last_week }}{% endif %}</td>
-      <td class="small">{{ r.detail }}</td></tr>
+  <tr><td>{{ r.type|replace("_", " ") }}</td><td class="mono">{{ r.series }}</td><td class="mono small">{% for i in (r.obs_id or "").split() %}{% if i != "confidential" %}<a href="sources.html#{{ i }}">{{ i }}</a>{% else %}{{ i }}{% endif %} {% endfor %}</td>
+      <td class="mono small nowrap">{{ r.first_week }}{% if r.last_week and r.last_week != r.first_week %} → {{ r.last_week }}{% endif %}</td>
+      <td>{{ r.detail }}</td></tr>
   {% else %}<tr><td colspan="5" class="muted">Nothing to review.</td></tr>{% endfor %}</tbody>
 </table>
+</div>
+<p class="small muted">Download: <a href="data/review_queue.csv">review_queue.csv</a></p>
 </div>
 {% endblock %}

@@ -1,4 +1,4 @@
-# Launch Price Index: methodology parameters (v0.4.1)
+# Hohmann Launch Index (HLI): methodology parameters (v0.4.1)
 #
 # Every number the calculation uses lives here. To change a rule, change it here,
 # add a changelog entry in docs/methodology.md, and the next run will recompute
@@ -42,8 +42,8 @@ segments:
     max_leo_kg_inclusive: 20000
 
 composite:
-  code: LPI-COMP
-  name: LPI Composite
+  code: HLI-COMP
+  name: HLI Composite
   weights:                # fixed weights; equal for v0
     RS-SSO: 0.25
     RS-MID: 0.25

@@ -497,7 +497,7 @@ class TestChainedIndex:
         res, seg, comp = _run(rows, D(2026, 2, 9))
         assert "reweighted" in comp[D(2026, 1, 19)]["flags"] and comp[D(2026, 1, 19)]["value"] == 100.0
         assert comp[D(2026, 2, 2)]["value"] == 100.0 and comp[D(2026, 2, 2)]["flags"] == ""
-        ev = [c for c in res["changes"] if c["series"] == "LPI-COMP"]
+        ev = [c for c in res["changes"] if c["series"] == "HLI-COMP"]
         assert [(e["exited"], e["entered"]) for e in ev] == [("DED-S", ""), ("", "DED-S")]
 
 

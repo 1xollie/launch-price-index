@@ -1,5 +1,7 @@
 {% extends "base.html" %}
-{% block title %}{{ title }} · Launch Price Index{% endblock %}
+{% block title %}{{ title }} · {{ site.name }}{% endblock %}
 {% block main %}
-<article class="prose doc">{{ body|safe }}</article>
+<div class="wrap doc-wrap">
+<article class="prose doc">{{ body }}</article>
+</div>
 {% endblock %}

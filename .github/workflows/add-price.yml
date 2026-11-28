@@ -44,7 +44,7 @@ jobs:
         if: steps.add.outputs.code == '0'
         run: |
           python -m pytest -q
-          git config user.name "lpi-bot"
+          git config user.name "hohmann-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git commit -m "Add price from issue #${{ github.event.issue.number }}"

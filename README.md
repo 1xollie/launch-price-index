@@ -1,6 +1,7 @@
-# Launch Price Index
+# Hohmann Launch Index (HLI)
 
-An independent weekly price benchmark for space launch services. Live site:
+Hohmann is an independent price benchmark for space launch. This repository holds the ledger, the methodology,
+the weekly pipeline and the website. Live site:
 **https://1xollie.github.io/launch-price-index/**
 
 ## Everyday tasks
@@ -29,7 +30,9 @@ a row. Set `status` to `excluded` and write the reason in `status_reason`, then 
 | `data/gaps.md` | Known data gaps, shown on the sources page. |
 | `data/scrape_log.csv` | Every scraper run: ok / changed / failed. |
 | `config/methodology.yaml` | All methodology parameters. |
-| `docs/methodology.md` | The written methodology (v0.1), corrections process, changelog. |
+| `config/site.yaml` | Website settings: name, URL, public contact address. Nothing here affects a print. |
+| `site_src/` | Website templates, stylesheet and fonts. `lpi/site.py` builds `_site/` from them and from the computed prints. |
+| `docs/methodology.md` | The written methodology, corrections process, changelog. |
 | `outputs/` | Computed prints (`prints.csv`, `composite.csv`), review queue. Rebuilt every run. |
 | `archive/` | Local text snapshots of scraped pages, with SHA-256 in the scrape log. |
 | `lpi/` | The code. `calc.py` is the methodology; `scrape.py` the scrapers. |

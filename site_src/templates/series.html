@@ -1,82 +1,88 @@
 {% extends "base.html" %}
-{% block title %}{{ c.code }} · Launch Price Index{% endblock %}
+{% block title %}{{ c.code }} · {{ c.name }} · {{ site.name }}{% endblock %}
+{% block desc %}{{ c.name }}: weekly {{ site.index_short }} prints since {{ first_date|date }}, with the tier, inputs and sources behind each one.{% endblock %}
 {% block main %}
-<p class="crumb"><a href="../index.html">Index</a> / {{ c.code }}</p>
-<section class="hero">
-  <div class="hero-text">
-    <p class="eyebrow">{{ c.code }} · weekly print {{ print_date }}</p>
-    <h1>{{ c.name }}</h1>
-    <p class="hero-num">{{ c.rec.value|money(c.unit) }}<span class="unit">{{ metric_label }}</span></p>
-    {% if c.rec.index_level is defined and c.rec.index_level is not none %}<p class="muted">Segment index <strong class="mono">{{ "%.1f"|format(c.rec.index_level) }}</strong> (100 = week of {{ base_date }}, chain-linked on matched providers{% if c.rec.real_index_level is defined and c.rec.real_index_level is not none %}; real {{ "%.1f"|format(c.rec.real_index_level) }}{% endif %})</p>{% endif %}
-    <p><span class="tag t{{ c.rec.tier_pool|tier_short }}">{{ c.rec.tier_pool|tier_label }}</span>
-       <span class="muted">{{ c.rec.n_inputs }} input{{ "s" if c.rec.n_inputs != 1 }} from {{ c.rec.n_contributors }} provider{{ "s" if c.rec.n_contributors != 1 }} · {{ c.rec.data_label }}</span></p>
-    {% if c.rec.status == "insufficient_data" %}<p class="note"><strong>Insufficient data.</strong> No input qualifies this week{% if c.rec.carried_from %}; the value is carried forward from {{ c.rec.carried_from }}{% endif %}.</p>{% endif %}
-    {% if c.rec.status == "suppressed_confidential" %}<p class="note"><strong>Withheld.</strong> This print would rest on confidential inputs from fewer than {{ cfg.confidentiality.min_private_contributors }} contributors.</p>{% endif %}
-    {% set fl = c.rec.flags|reject("equalto", "lt4_contributors")|list %}
-    {% if fl %}<p>{% for f in fl %}<span class="pill">{{ f|flagtext }}</span> {% endfor %}</p>{% endif %}
-    {% if lt4_weeks %}<p class="note">Fewer than 4 contributors in {{ lt4_weeks }} of {{ n_printed }} printed weeks{% if c.rec.n_contributors == 1 %}; the latest print rests on a single provider's price{% endif %}. Contributors are weighted equally, so the 25% cap cannot apply.</p>{% endif %}
+<div class="wrap page-head series-head">
+  <p class="kicker"><a href="../index.html#sheet">{{ site.index_short }}</a> / <span class="mono">{{ c.code }}</span> · print of {{ print_date|date }}{% if not live %} · reconstructed{% endif %}</p>
+  <h1>{{ c.name }}</h1>
+  <div class="s-print">
+    <p class="s-val">{{ m.ink(c.rec.value, c.unit, c.ev, "huge") }}<span class="r-unit">{{ metric_label }}</span></p>
+    <div class="s-basis">
+      <p>{{ m.basis(c, cfg) }}</p>
+      <p class="muted">{{ c.rec.data_label }}{% if c.since and c.ev in ("e12", "e3", "e4") %} · unchanged since {{ c.since|date }}{% endif %}</p>
+      {% if c.rec.index_level is defined and c.rec.index_level is not none %}<p>Segment index <strong>{{ "%.1f"|format(c.rec.index_level) }}</strong> <span class="muted">(100 = week of {{ base_date|date }}, chain-linked on matched providers{% if c.rec.real_index_level is defined and c.rec.real_index_level is not none %}; real {{ "%.1f"|format(c.rec.real_index_level) }}{% endif %})</span></p>{% endif %}
+      {% set fl = (c.rec.flags or [])|reject("equalto", "lt4_contributors")|list %}
+      {% if fl %}<p>{% for f in fl %}<span class="flag">{{ f|flagtext }}</span>{% endfor %}</p>{% endif %}
+      {% if lt4_weeks %}<p class="note">Fewer than 4 contributors in {{ lt4_weeks }} of {{ n_printed }} printed weeks{% if c.rec.n_contributors == 1 %}; the latest print rests on a single provider's price{% endif %}. Contributors are weighted equally, so the {{ (cfg.calculation.contributor_cap * 100)|round|int }}% cap cannot apply.</p>{% endif %}
+      {% if c.gov %}<p class="note">Government purchases are a separate series and never enter the commercial segments or the composite.</p>{% endif %}
+    </div>
   </div>
-</section>
+</div>
 
-<section class="card chart-card">
-  <div class="chart-head"><h2>Weekly prints, nominal</h2><p class="muted">Solid: computed print. Dashed: carried forward (insufficient data).</p></div>
-  <div class="chart-wrap">{{ chart|safe }}<div class="tooltip" hidden></div></div>
-</section>
+<div class="wrap">
+<h2 class="h-sec">Weekly prints, nominal</h2>
+{{ chart }}
+<ul class="tape-key" aria-label="Key">
+  <li><i class="tp tp-e12"></i>contracts and firm quotes</li>
+  <li><i class="tp tp-e3"></i>list prices</li>
+  <li><i class="tp tp-e4"></i>assessment</li>
+  <li><i class="tp tp-carried"></i>carried forward (dashed line)</li>
+  <li><i class="tp tp-void"></i>no value (hatched)</li>
+</ul>
 
-{% if changes %}
-<h2 class="section">Composition changes</h2>
-<p class="muted">When a provider enters or exits, the USD print reflects the new market, but the segment index carries over unchanged. Only price changes by providers present in both weeks move the index.</p>
-<table class="data compact">
-  <thead><tr><th>Week</th><th>Change</th><th class="num">Index link</th></tr></thead>
-  <tbody>{% for ch in changes %}
-  <tr><td class="mono">{{ ch.date }}</td>
-      <td>{% if ch.exited %}{{ ch.exited }} exited{% endif %}{% if ch.exited and ch.entered %}; {% endif %}{% if ch.entered %}{{ ch.entered }} entered{% endif %}{% if ch.matched %} <span class="muted small">(link measured on {{ ch.matched }})</span>{% else %} <span class="muted small">(no matched provider: index unchanged)</span>{% endif %}</td>
-      <td class="num">{{ "%.4f"|format(ch.link) }}</td></tr>
-  {% endfor %}</tbody>
-</table>
-{% endif %}
+<h2 class="h-sec">{% if c.ev == "carried" %}Inputs to the print it is carried from{% else %}Inputs to the latest print{% endif %}</h2>
+{% if c.inputs %}<ul class="srcs">{% for i in c.inputs %}{{ m.source_item(i, c.unit, "../", tiers) }}{% endfor %}</ul>
+{% else %}<p class="empty">No public inputs.</p>{% endif %}
+{% if c.n_conf %}<p class="muted">Plus {{ c.n_conf }} confidential contributor input{{ "s" if c.n_conf != 1 }}, counted but never shown.</p>{% endif %}
 
-<h2 class="section">Latest print, all measures</h2>
+<h2 class="h-sec">Latest print, all measures</h2>
+<div class="scroll">
 <table class="data">
   <thead><tr><th>Measure</th><th class="num">Nominal</th><th class="num">Real (Jan-2021 USD)</th><th>Basis</th><th>Status</th></tr></thead>
   <tbody>
   {% for o in others %}
-  <tr><td>{{ o.label }}</td><td class="num">{{ o.rec.value|money(o.unit) }}</td>
-      <td class="num">{% if o.rec.real_value is not none %}{{ o.rec.real_value|money(o.unit) }}{% else %}<span class="muted">awaiting CPI</span>{% endif %}</td>
-      <td>{{ o.rec.tier_pool|tier_short }}{% if o.rec.n_inputs %} · {{ o.rec.n_inputs }} in{% endif %}</td>
-      <td>{{ o.rec.status|replace("_", " ") }}</td></tr>
+  <tr><td>{{ o.label }}</td><td class="num">{{ m.ink(o.rec.value, o.unit, o.ev) }}</td>
+      <td class="num">{% if o.rec.real_value is not none %}{{ o.rec.real_value|money(o.unit) }}{% elif o.rec.value is not none %}<span class="muted">awaiting CPI</span>{% else %}—{% endif %}</td>
+      <td>{{ o.rec.tier_pool|tier_short }}{% if o.rec.n_inputs %} · {{ o.rec.n_inputs }} input{{ "s" if o.rec.n_inputs != 1 }}{% endif %}</td>
+      <td>{{ o.ev|evtext }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 
-<h2 class="section">Inputs to the latest print</h2>
-{% if inputs %}
-<table class="data">
-  <thead><tr><th>Observation</th><th>Provider · vehicle</th><th>As stated</th><th class="num">Normalised</th><th>Tier</th><th>Price date</th><th>Source</th></tr></thead>
-  <tbody>
-  {% for i in inputs %}
-  <tr><td class="mono">{{ i.id }}</td><td>{{ i.row.provider }} · {{ i.row.vehicle }}</td><td>{{ i.native }}</td>
-      <td class="num">{{ i.usd|money(c.unit) }}</td><td>{{ i.row.tier }}</td><td>{{ i.row.price_date }}</td>
-      <td><a href="{{ i.row.source_url }}" rel="nofollow">source</a>{% if i.row.archive_url %} · <a href="{{ i.row.archive_url }}" rel="nofollow">archive</a>{% endif %}</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% else %}<p class="muted">No public inputs.</p>{% endif %}
-{% if n_conf %}<p class="muted">Plus {{ n_conf }} confidential contributor input{{ "s" if n_conf != 1 }} (not shown).</p>{% endif %}
-
-<h2 class="section">Weekly prints <span class="muted small">(last 104; full history in <a href="../data/prints.csv">prints.csv</a>)</span></h2>
+{% if changes %}
+<h2 class="h-sec">Composition changes</h2>
+<p class="measure">When a provider enters or exits, the US dollar print reflects the new market, but the segment index carries over unchanged. Only price changes by providers present in both weeks move the index.</p>
 <div class="scroll">
-<table class="data compact">
+<table class="data">
+  <thead><tr><th>Week</th><th>Change</th><th class="num">Index link</th></tr></thead>
+  <tbody>{% for ch in changes %}
+  <tr><td class="mono nowrap">{{ ch.date }}</td>
+      <td>{% if ch.exited %}{{ ch.exited }} exited{% endif %}{% if ch.exited and ch.entered %}; {% endif %}{% if ch.entered %}{{ ch.entered }} entered{% endif %}{% if ch.matched %} <span class="muted small">(link measured on {{ ch.matched }})</span>{% else %} <span class="muted small">(no matched provider: index unchanged)</span>{% endif %}</td>
+      <td class="num">{{ "%.4f"|format(ch.link) }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+</div>
+{% endif %}
+
+<h2 class="h-sec">Weekly prints <span class="count">last {{ table|length }}; full history in <a href="../data/prints.csv">prints.csv</a></span></h2>
+<div class="scroll tall">
+<table class="data">
   <thead><tr><th>Week</th><th class="num">Nominal</th><th class="num">Real</th><th class="num">Index</th><th>Tier</th><th class="num">Inputs</th><th>Status</th><th>Label</th></tr></thead>
   <tbody>
   {% for r in table %}
-  <tr><td class="mono">{{ r.date }}</td><td class="num">{{ r.value|money(c.unit) }}</td><td class="num">{{ r.real_value|money(c.unit) }}</td>
+  <tr><td class="mono nowrap">{{ r.date }}</td><td class="num">{{ m.ink(r.value, c.unit, r.ev) }}</td><td class="num">{{ r.real_value|money(c.unit) }}</td>
       <td class="num">{% if r.index_level is defined and r.index_level is not none %}{{ "%.1f"|format(r.index_level) }}{% else %}—{% endif %}</td>
       <td>{{ r.tier_pool|tier_short }}</td><td class="num">{{ r.n_inputs }}</td>
-      <td>{% if r.status == "ok" %}ok{% elif r.status == "suppressed_confidential" %}<span class="flag">withheld</span>{% else %}<span class="flag">insufficient</span>{% endif %}{% for f in r.flags or [] %}{% if f not in ("suppressed_confidential", "lt4_contributors") %} <span class="pill">{{ f|flagtext }}</span>{% endif %}{% endfor %}{% if r.outliers %} <span class="flag">outlier flag</span>{% endif %}</td>
+      <td>{% if r.status == "ok" %}ok{% elif r.status == "suppressed_confidential" %}withheld{% elif r.value is none %}no value{% else %}carried{% if r.carried_from %} from {{ r.carried_from }}{% endif %}{% endif %}{% for f in r.flags or [] %}{% if f not in ("suppressed_confidential", "lt4_contributors") %} <span class="flag">{{ f|flagtext }}</span>{% endif %}{% endfor %}{% if r.outliers %} <span class="flag">outlier flag</span>{% endif %}</td>
       <td class="muted">{{ r.data_label }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
+
+<nav class="series-nav" aria-label="Other series">
+  {% for o in cards %}<a href="{{ o.code }}.html"{% if o.code == c.code %} aria-current="page"{% endif %}><span class="mono">{{ o.code }}</span> {{ o.short }}</a>{% endfor %}
+</nav>
 </div>
 {% endblock %}

@@ -1,62 +1,68 @@
 {% extends "base.html" %}
-{% block title %}Sources · Launch Price Index{% endblock %}
-{% macro obs_table(items, show_reason=False) %}
-<div class="scroll">
-<table class="data sources">
-  <thead><tr><th>Observation</th><th>Provider · vehicle</th><th>Series</th><th>Tier</th><th>As stated</th><th class="num">Normalised</th><th>Price date</th><th>Links</th></tr></thead>
-  <tbody>
+{% block title %}Sources · {{ site.name }}{% endblock %}
+{% macro obs_list(items, show_reason=False) %}
+<ol class="ledger">
   {% for i in items %}
-  <tr>
-    <td class="mono">{{ i.o.id }}</td>
-    <td>{{ i.r.provider }} · {{ i.r.vehicle }}<br><span class="muted small">{{ i.r.service }}{% if i.r.orbit %} · {{ i.r.orbit }}{% endif %}{% if i.r.government == "Y" %} · government{% endif %}</span></td>
-    <td>{{ i.o.series or "—" }}</td>
-    <td>{{ i.r.tier or "—" }}</td>
-    <td>{{ i.native }}</td>
-    <td class="num">{{ i.usd|money(i.unit) }}</td>
-    <td class="mono">{{ i.r.price_date or "—" }}</td>
-    <td><a href="{{ i.r.source_url }}" rel="nofollow">source</a>{% if i.r.archive_url %} · <a href="{{ i.r.archive_url }}" rel="nofollow">archive</a>{% else %} · <span class="flag">archive pending</span>{% endif %}</td>
-  </tr>
-  <tr class="detail"><td colspan="8">
-    {% if show_reason %}<p><strong>{% if i.o.active %}Not used:{% else %}Excluded:{% endif %}</strong> {{ i.o.exclusion or i.r.status_reason }}</p>{% endif %}
+  <li class="obs" id="{{ i.o.id }}">
+    <div class="obs-head">
+      <a class="mono obs-id" href="#{{ i.o.id }}">{{ i.o.id }}</a>
+      <span class="obs-who">{{ i.r.provider }} · {{ i.r.vehicle }}</span>
+      <span class="muted">{{ i.r.service }}{% if i.r.orbit %} · {{ i.r.orbit }}{% endif %}{% if i.r.government == "Y" %} · government{% endif %}{% if i.r.customer %} · {{ i.r.customer }}{% endif %}</span>
+    </div>
+    <dl class="obs-facts">
+      <div><dt>Series</dt><dd>{% if i.o.series %}<a class="mono" href="series/{{ i.o.series }}.html">{{ i.o.series }}</a>{% else %}—{% endif %}</dd></div>
+      <div><dt>Tier</dt><dd>{% if i.r.tier %}{{ i.r.tier }} · {{ tiers[i.r.tier|int] }}{% else %}—{% endif %}</dd></div>
+      <div><dt>As stated</dt><dd>{{ i.native }}</dd></div>
+      <div><dt>Normalised</dt><dd class="num">{{ i.usd|money(i.unit) }}</dd></div>
+      <div><dt>Price date</dt><dd>{{ i.r.price_date|date }}</dd></div>
+      <div><dt>Links</dt><dd><a href="{{ i.r.source_url }}" rel="nofollow noopener">source</a>{% if i.r.archive_url %} · <a href="{{ i.r.archive_url }}" rel="nofollow noopener">archived copy</a>{% else %} · <span class="flag">archive pending</span>{% endif %}</dd></div>
+    </dl>
+    {% if show_reason %}<p class="obs-reason"><strong>{% if i.o.active %}Not used:{% else %}Excluded:{% endif %}</strong> {{ i.o.exclusion or i.r.status_reason }}</p>{% endif %}
     {% if i.r.quote %}<blockquote>“{{ i.r.quote }}”</blockquote>{% endif %}
-    <p class="muted small">Price date basis: {{ i.r.price_date_basis or "—" }} · captured {{ i.r.capture_date or "—" }} · recorded {{ i.r.recorded_on }}{% if i.r.last_confirmed %} · last confirmed {{ i.r.last_confirmed }}{% endif %} · source type {{ i.r.source_type }}{% if i.r.valid_to %} · <strong>withdrawn {{ i.r.valid_to }}</strong>{% endif %}{% if i.o.fx_rate and i.o.fx_rate != 1.0 %} · ECB {{ "%.4f"|format(i.o.fx_rate) }} USD/EUR on {{ i.o.fx_date }}{% endif %}</p>
+    <p class="small muted">Price date basis: {{ i.r.price_date_basis or "—" }} · captured {{ i.r.capture_date or "—" }} · recorded {{ i.r.recorded_on }}{% if i.r.last_confirmed %} · last confirmed {{ i.r.last_confirmed }}{% endif %}{% if i.r.seen_dates %} · also seen as current {{ i.r.seen_dates|replace(" ", ", ") }}{% endif %}{% if i.r.launch_date %} · launch date {{ i.r.launch_date }}{% endif %} · source type {{ i.r.source_type }}{% if i.r.valid_to %} · <strong>withdrawn {{ i.r.valid_to }}</strong>{% endif %}{% if i.o.fx_rate and i.o.fx_rate != 1.0 %} · ECB {{ "%.4f"|format(i.o.fx_rate) }} USD/EUR on {{ i.o.fx_date }}{% endif %} · added by {{ i.r.added_by }}</p>
     {% if i.r.notes %}<p class="small">{{ i.r.notes }}</p>{% endif %}
-  </td></tr>
+  </li>
   {% endfor %}
-  </tbody>
-</table>
-</div>
+</ol>
 {% endmacro %}
 {% block main %}
-<h1>Sources</h1>
-<p class="lede">Every price observation, with its source, an archived copy, the exact words it relies on, and the date. Observations that were checked and rejected stay listed with the reason, so the audit trail is complete.</p>
+<div class="wrap page-head">
+  <p class="kicker">Sources</p>
+  <h1>The ledger</h1>
+  <p class="lede">Every price observation, with its source, an archived copy, the exact words it relies on, and the date. Observations that were checked and rejected stay listed with the reason, so the audit trail is complete.</p>
+  <p class="jump"><a href="#used">Used in the index ({{ groups.used|length }})</a> <a href="#outside">Collected, not in any segment ({{ groups.outside|length }})</a> <a href="#excluded">Checked and excluded ({{ groups.excluded|length }})</a> <a href="#gaps">Known gaps</a> <a href="#vehicles">Vehicle capacities</a> <a href="#reference">Reference data</a> <a href="data/observations.csv">observations.csv</a></p>
+</div>
+<div class="wrap">
+<h2 class="h-sec" id="used">Used in the index <span class="count">{{ groups.used|length }}</span></h2>
+{{ obs_list(groups.used) }}
 
-<h2 class="section" id="used">Used in the index <span class="muted small">({{ groups.used|length }})</span></h2>
-{{ obs_table(groups.used) }}
+<h2 class="h-sec" id="outside">Collected, not in any segment <span class="count">{{ groups.outside|length }}</span></h2>
+<p class="measure">These are sourced and normalised but fall outside the segment definitions.</p>
+{% if groups.outside %}{{ obs_list(groups.outside, True) }}{% else %}<p class="empty">None.</p>{% endif %}
 
-<h2 class="section" id="outside">Collected, not in any segment <span class="muted small">({{ groups.outside|length }})</span></h2>
-<p>These are sourced and normalised but fall outside the v0.1 segment definitions.</p>
-{{ obs_table(groups.outside, True) }}
+<h2 class="h-sec" id="excluded">Checked and excluded <span class="count">{{ groups.excluded|length }}</span></h2>
+{{ obs_list(groups.excluded, True) }}
 
-<h2 class="section" id="excluded">Checked and excluded <span class="muted small">({{ groups.excluded|length }})</span></h2>
-{{ obs_table(groups.excluded, True) }}
+<h2 class="h-sec" id="gaps">Known gaps</h2>
+<div class="prose gaps scroll">{{ gaps }}</div>
 
-<h2 class="section" id="gaps">Known gaps</h2>
-<div class="prose">{{ gaps|safe }}</div>
-
-<h2 class="section" id="vehicles">Vehicle capacities (segment assignment)</h2>
+<h2 class="h-sec" id="vehicles">Vehicle capacities <span class="count">segment assignment</span></h2>
+<div class="scroll">
 <table class="data">
-  <thead><tr><th>Vehicle</th><th>Provider</th><th class="num">LEO capacity</th><th>Source</th><th>Note</th></tr></thead>
+  <thead><tr><th>Vehicle</th><th>Provider</th><th class="num">LEO capacity</th><th class="num">Reusable LEO capacity</th><th>Source</th><th>Note</th></tr></thead>
   <tbody>{% for v in vehicles %}
-  <tr><td>{{ v.vehicle }}</td><td>{{ v.provider }}</td><td class="num">{{ "{:,.0f}".format(v.leo_capacity_kg|float) }} kg</td>
-      <td><a href="{{ v.capacity_source_url }}" rel="nofollow">source</a></td><td class="small">{{ v.capacity_note }}</td></tr>
+  <tr><td>{{ v.vehicle }}</td><td>{{ v.provider }}</td><td class="num nowrap">{{ "{:,.0f}".format(v.leo_capacity_kg|float) }} kg</td>
+      <td class="num nowrap">{% if v.reusable_leo_capacity_kg %}{{ "{:,.0f}".format(v.reusable_leo_capacity_kg|float) }} kg{% else %}—{% endif %}</td>
+      <td><a href="{{ v.capacity_source_url }}" rel="nofollow noopener">source</a></td><td class="small">{{ v.capacity_note }}{% if v.reusable_capacity_source %} <span class="muted">{{ v.reusable_capacity_source }}</span>{% endif %}</td></tr>
   {% endfor %}</tbody>
 </table>
+</div>
 
-<h2 class="section" id="reference">Reference data</h2>
-<ul class="prose">
+<h2 class="h-sec" id="reference">Reference data</h2>
+<ul class="prose measure">
   <li>Launch log and payload masses: data from GCAT (J. McDowell, planet4589.org/space/gcat), CC-BY. <span class="muted small">{{ gcat_stamp|replace("\n", " ") }}</span></li>
   <li>Currency: ECB euro foreign exchange reference rates (USD/EUR), <a href="https://data.ecb.europa.eu/">data.ecb.europa.eu</a>.</li>
   <li>Inflation: US CPI-U, all items, not seasonally adjusted (BLS series CUUR0000SA0, via FRED CPIAUCNS).</li>
 </ul>
+</div>
 {% endblock %}

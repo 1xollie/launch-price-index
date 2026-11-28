@@ -1,6 +1,6 @@
-# Launch Price Index — Methodology v0.4.1
+# Hohmann Launch Index — Methodology v0.4.1
 
-*Status: v0.4.1, published 28 November 2026 (supersedes v0.1–v0.4). Administrator: Launch Price Index, London. Parameters live in
+*Status: v0.4.1, published 28 November 2026 (supersedes v0.1–v0.4). Administrator: Hohmann, London. Parameters live in
 [`config/methodology.yaml`](https://github.com/1xollie/launch-price-index/blob/main/config/methodology.yaml);
 the code that implements each rule is linked in [Implementation](#implementation).*
 
@@ -8,7 +8,7 @@ the code that implements each rule is linked in [Implementation](#implementation
 
 ## 1. Purpose and scope
 
-The Launch Price Index (LPI) is an independent weekly benchmark of the price of space launch services.
+The Hohmann Launch Index (HLI) is an independent weekly benchmark of the price of space launch services.
 It measures **the launch service alone, to the vehicle's standard insertion orbit, in US dollars**.
 
 Excluded from every price: deployers and dispensers, broker margin, last-mile or orbital transfer,
@@ -22,7 +22,7 @@ insurance, rebooking fees, extra mass beyond the stated reference, and taxes.
 | RS-MID | Rideshare to mid-inclination LEO | Rideshare to ~45° LEO |
 | DED-S | Dedicated small launch | Vehicles with LEO capacity up to 2,000 kg |
 | DED-M | Dedicated medium launch | Vehicles with LEO capacity above 2,000 kg and up to 20,000 kg |
-| LPI-COMP | Composite | Fixed-weight composite of the four segments, 100 = January 2021 |
+| HLI-COMP | Composite | Fixed-weight composite of the four segments, 100 = week of 14 August 2023 (§7) |
 
 Dedicated vehicles are assigned to a segment by their **reusable LEO capacity where one exists**, otherwise by
 their published LEO capacity. Both figures are recorded with their source in `data/vehicles.csv`. The same
@@ -149,7 +149,7 @@ The real index level is the nominal level deflated by US CPI relative to the bas
 
 ## 7. Composite {#composite}
 
-LPI-COMP is the fixed-weight average of the four segment indices. Weights for v0 are **equal (25% each)
+HLI-COMP is the fixed-weight average of the four segment indices. Weights for v0 are **equal (25% each)
 and provisional**. Each segment index is its headline print divided by its print in the **base week**, × 100.
 
 The base week is the **first week in which all four segments print** (status ok): the week of **14 August 2023**.
@@ -234,6 +234,7 @@ disclosed publicly. The administrator never trades on its own account.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.1 | 2026-11-28 | **Renamed.** The Launch Price Index (LPI) is now the Hohmann Launch Index (HLI), administered by Hohmann; the composite code `LPI-COMP` is now `HLI-COMP`. The §2 table said the composite was 100 in January 2021, which v0.2 had already replaced; it now gives the base week stated in §7. No rule, parameter, print or index level changes. |
 | 0.4.1 | 2026-11-28 | **Fix: re-entry after expiry is a no-move link** (§6.6). Previously, a segment returning from carried weeks was linked to its last print, so SpaceX's return to RS-MID on 30 Nov 2026 would have booked $5,500→$7,000 (+27%) in one week. Now the provider is logged as exiting when its price expires (RS-MID: SpaceX exited 2025-08-11) and re-entering when it returns. No published value or index level changes in the restated history. |
 | 0.4 | 2026-11-27 | **Chain-linked segment index levels** (§6.6). Segment indices move only on price changes of providers present in both weeks; entries and exits are no-move links, logged as composition changes. Segment USD prints are unchanged. |
 | 0.4 | 2026-11-27 | **Chain-linked composite** (§7). The composite chains segment index links over segments live in both weeks, so segments dropping out or rejoining are no-move links. Real index levels: the nominal level deflated by CPI. |

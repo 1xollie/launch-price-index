@@ -58,7 +58,7 @@ jobs:
         run: python -m lpi "$MODE" | tee run.log
       - name: Commit data changes
         run: |
-          git config user.name "lpi-bot"
+          git config user.name "hohmann-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data outputs archive
           if git diff --cached --name-only | grep -q '^private/'; then echo "refusing to commit private data"; exit 1; fi

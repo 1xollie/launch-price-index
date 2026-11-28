@@ -1,0 +1,52 @@
+{# Shared pieces. Ink is evidence: the class on a value says what kind of data produced it. #}
+{% macro ink(v, unit, ev, cls="") -%}
+{% if ev == "withheld" %}<span class="ink ink-withheld {{ cls }}"><span class="vh">Withheld</span></span>
+{%- elif v is none or v == "" %}<span class="ink ink-void {{ cls }}">—<span class="vh"> no value</span></span>
+{%- else %}{% set p = v|split(unit) %}<span class="ink ink-{{ ev }} {{ cls }}">{{ p[0] }}{% if p[1] %}<small>{{ p[1] }}</small>{% endif %}</span>
+{%- endif %}
+{%- endmacro %}
+
+{% macro basis(c, cfg) -%}
+{% set r = c.rec %}
+{% if c.ev == "withheld" %}
+<strong>Withheld.</strong> This print would rest on confidential inputs from fewer than {{ cfg.confidentiality.min_private_contributors }} contributors.
+{% elif c.ev == "void" %}
+<strong>No value.</strong> {% if "withdrawn_not_carried" in (r.flags or []) %}The last input was withdrawn by its provider, and a withdrawn price is never carried forward.{% else %}No admissible input.{% endif %}
+{% elif c.ev == "carried" %}
+<strong>Carried forward.</strong> No admissible input this week{% if r.carried_from %}; the value is the print of {{ r.carried_from|date }}{% endif %}. Last basis: {{ r.tier_pool|tier_label|lower }}.
+{% else %}
+<strong>{{ r.tier_pool|tier_label }}.</strong> {{ r.n_inputs }} input{{ "s" if r.n_inputs != 1 }} from {{ r.n_contributors }} provider{{ "s" if r.n_contributors != 1 }}.
+{% endif %}
+{%- endmacro %}
+
+{% macro flags(r) -%}
+{% for f in r.flags or [] %}<span class="flag">{{ f|flagtext }}</span>{% endfor %}
+{%- endmacro %}
+
+{% macro source_item(i, unit, root, tiers) -%}
+<li class="src">
+  <p class="src-head"><a class="mono" href="{{ root }}sources.html#{{ i.id }}">{{ i.id }}</a> <span>{{ i.row.provider }} · {{ i.row.vehicle }}</span> <span class="muted">Tier {{ i.row.tier }}{% if i.row.tier and tiers[i.row.tier|int] %}: {{ tiers[i.row.tier|int]|lower }}{% endif %}</span></p>
+  <p class="src-price">As stated: <b>{{ i.native }}</b>{% if i.usd is not none %} <span class="muted">→ normalised {{ i.usd|money(unit) }}</span>{% endif %}</p>
+  {% if i.row.quote %}<blockquote>“{{ i.row.quote }}”</blockquote>{% endif %}
+  <p class="src-meta">Price date {{ i.row.price_date|date }}{% if i.row.price_date_basis %} ({{ i.row.price_date_basis }}){% endif %}{% if i.last_seen %} · last seen as current {{ i.last_seen|date }}{% endif %} · <a href="{{ i.row.source_url }}" rel="nofollow noopener">source</a>{% if i.row.archive_url %} · <a href="{{ i.row.archive_url }}" rel="nofollow noopener">archived copy</a>{% else %} · <span class="flag">archive pending</span>{% endif %}</p>
+</li>
+{%- endmacro %}
+
+{% macro contact(site, subject, label, cls="btn") -%}
+{% if site.contact_email %}<a class="{{ cls }}" href="mailto:{{ site.contact_email }}?subject={{ subject|urlencode }}">{{ label }}</a>
+{%- else %}<a class="{{ cls }}" href="{{ site.repo }}/issues/new">{{ label }}</a>{% endif %}
+{%- endmacro %}
+
+{% macro mark() -%}
+<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" class="m-o"/><circle cx="16" cy="16" r="5" class="m-i"/><path d="M21 16A9.25 8.22 0 0 0 2.5 16" class="m-t"/><circle cx="21" cy="16" r="1.9" class="m-d"/><circle cx="2.5" cy="16" r="1.9" class="m-d"/></svg>
+{%- endmacro %}
+
+{% macro legend() -%}
+<ul class="legend" aria-label="How to read the ink">
+  <li><span class="ink ink-e12">Heavy</span> <span>executed contracts and firm quotes <span class="muted">· tier 1–2</span></span></li>
+  <li><span class="ink ink-e3">Regular</span> <span>published list prices <span class="muted">· tier 3</span></span></li>
+  <li><span class="ink ink-e4">Light</span> <span>documented assessment <span class="muted">· tier 4</span></span></li>
+  <li><span class="ink ink-carried lg">Hollow</span> carried forward: no admissible input this week</li>
+  <li><span class="ink ink-void">—</span> no value: nothing to print, nothing carried</li>
+</ul>
+{%- endmacro %}

@@ -203,11 +203,11 @@ def compute(cfg: dict, as_of: dt.date | None = None, rows=None, vehicles=None, f
     seen = {}
     rw = [c for c in composite if "reweighted" in c["flags"]]
     if rw:
-        review.append({"type": "composite_reweighted", "series": "LPI-COMP", "metric": "", "obs_id": "",
+        review.append({"type": "composite_reweighted", "series": comp["code"], "metric": "", "obs_id": "",
                        "first_week": rw[0]["date"], "last_week": rw[-1]["date"],
                        "detail": f"{len(rw)} weeks reweighted across live segments (latest: {rw[-1]['live_segments']})"})
     if first_full != base_date:
-        review.append({"type": "composite_base_check", "series": "LPI-COMP", "metric": "", "obs_id": "",
+        review.append({"type": "composite_base_check", "series": comp["code"], "metric": "", "obs_id": "",
                        "first_week": base_date, "last_week": first_full or "",
                        "detail": f"pinned base week {base_date} differs from first week all four segments print "
                                  f"({first_full}); review before restating"})

@@ -1,0 +1,16 @@
+# Website settings (not methodology: nothing here affects a print).
+
+name: Hohmann
+index_name: Hohmann Launch Index
+index_short: HLI
+city: London
+url: https://1xollie.github.io/launch-price-index/
+repo: https://github.com/1xollie/launch-price-index
+
+# Public contact address for contributors, data users and corrections.
+# Leave empty and the site says plainly that no address is published yet.
+contact_email: ""
+
+# Ledger row quoted on the home page as an example of a base price being reset by announcement.
+# If the row is ever removed from the ledger the exhibit disappears; nothing is substituted.
+exhibit_price_reset: RKL-NEU-20261109
