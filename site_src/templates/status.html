@@ -2,7 +2,7 @@
 {% block title %}Status · {{ site.name }}{% endblock %}
 {% block main %}
 <div class="wrap page-head">
-  <p class="label">Status</p>
+  <p class="kicker">Status</p>
   <h1>Scraper health and the review queue</h1>
   <p class="lede">A failed scraper never changes a price: last week's value stands until the problem is fixed. Nothing in the review queue is removed automatically.</p>
 </div>
@@ -13,10 +13,10 @@
 <table class="data">
   <thead><tr><th>Run</th><th>Scraper</th><th>Status</th><th>Detail</th><th>Values read</th><th>Snapshot</th></tr></thead>
   <tbody>{% for r in log %}
-  <tr><td class="mono nowrap">{{ r.run_date }}</td><td>{{ r.scraper }}</td>
+  <tr><td class="id nowrap">{{ r.run_date }}</td><td>{{ r.scraper }}</td>
       <td>{% if r.status == "failed" %}<span class="flag">failed</span>{% elif r.status == "changed" %}<span class="flag">changed</span>{% else %}ok{% endif %}</td>
-      <td>{{ r.detail }}</td><td class="mono small">{{ r["values"] }}</td>
-      <td class="small">{% if r.archive_url %}<a href="{{ r.archive_url }}">archive</a> {% endif %}{% if r.local_snapshot %}<span class="mono" title="SHA-256 {{ r.sha256 }} · {{ r.local_snapshot }}">{{ r.sha256[:10] }}</span>{% endif %}</td></tr>
+      <td>{{ r.detail }}</td><td class="id">{{ r["values"] }}</td>
+      <td class="small">{% if r.archive_url %}<a href="{{ r.archive_url }}">archive</a> {% endif %}{% if r.local_snapshot %}<span class="id" title="SHA-256 {{ r.sha256 }} · {{ r.local_snapshot }}">{{ r.sha256[:10] }}</span>{% endif %}</td></tr>
   {% endfor %}</tbody>
 </table>
 </div>
@@ -28,8 +28,8 @@
 <table class="data">
   <thead><tr><th>Type</th><th>Series</th><th>Observation</th><th>Weeks</th><th>Detail</th></tr></thead>
   <tbody>{% for r in review %}
-  <tr><td>{{ r.type|replace("_", " ") }}</td><td class="mono">{{ r.series }}</td><td class="mono small">{% for i in (r.obs_id or "").split() %}{% if i != "confidential" %}<a href="sources.html#{{ i }}">{{ i }}</a>{% else %}{{ i }}{% endif %} {% endfor %}</td>
-      <td class="mono small nowrap">{{ r.first_week }}{% if r.last_week and r.last_week != r.first_week %} → {{ r.last_week }}{% endif %}</td>
+  <tr><td>{{ r.type|replace("_", " ") }}</td><td class="id">{{ r.series }}</td><td class="id">{% for i in (r.obs_id or "").split() %}{% if i != "confidential" %}<a href="sources.html#{{ i }}">{{ i }}</a>{% else %}{{ i }}{% endif %} {% endfor %}</td>
+      <td class="id nowrap">{{ r.first_week }}{% if r.last_week and r.last_week != r.first_week %} → {{ r.last_week }}{% endif %}</td>
       <td>{{ r.detail }}</td></tr>
   {% else %}<tr><td colspan="5" class="muted">Nothing to review.</td></tr>{% endfor %}</tbody>
 </table>

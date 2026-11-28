@@ -3,10 +3,10 @@
 {% block desc %}{{ c.name }}: weekly {{ site.index_short }} prints since {{ first_date|date }}, with the tier, inputs and sources behind each one.{% endblock %}
 {% block main %}
 <div class="wrap page-head series-head">
-  <p class="label"><a href="../index.html#series">{{ site.index_short }}</a> / <span class="mono">{{ c.code }}</span> · print of {{ print_date|date }}{% if not live %} · reconstructed{% endif %}</p>
+  <p class="kicker"><a href="../index.html#index">{{ site.index_short }}</a> / <span class="id">{{ c.code }}</span> · print of {{ print_date|date }}{% if not live %} · reconstructed{% endif %}</p>
   <h1>{{ c.name }}</h1>
   <div class="s-print">
-    <p class="s-val">{{ m.ink(c.rec.value, c.unit, c.ev, "huge") }}<span class="label">{{ metric_label }}</span></p>
+    <p class="s-val">{{ m.ink(c.rec.value, c.unit, c.ev, "huge") }}<span class="kicker">{{ metric_label }}</span></p>
     <div class="s-basis">
       <p>{{ m.basis(c, cfg) }}</p>
       <p class="muted">{{ c.rec.data_label }}{% if c.since and c.ev in ("e12", "e3", "e4") %} · unchanged since {{ c.since|date }}{% endif %}</p>
@@ -22,7 +22,7 @@
 <div class="wrap">
 <h2 class="h-sec">Weekly prints, nominal</h2>
 {{ chart }}
-<p class="foot-note">Line weight follows the data tier. Dashed: carried forward. Hatched: no value.</p>
+<p class="fine">Dashed: carried forward. Shaded: no value.</p>
 
 <h2 class="h-sec">{% if c.ev == "carried" %}Inputs to the print it is carried from{% else %}Inputs to the latest print{% endif %}</h2>
 {% if c.inputs %}<ul class="srcs">{% for i in c.inputs %}{{ m.source_item(i, c.unit, "../", tiers) }}{% endfor %}</ul>
@@ -51,7 +51,7 @@
 <table class="data">
   <thead><tr><th>Week</th><th>Change</th><th class="num">Index link</th></tr></thead>
   <tbody>{% for ch in changes %}
-  <tr><td class="mono nowrap">{{ ch.date }}</td>
+  <tr><td class="id nowrap">{{ ch.date }}</td>
       <td>{% if ch.exited %}{{ ch.exited }} exited{% endif %}{% if ch.exited and ch.entered %}; {% endif %}{% if ch.entered %}{{ ch.entered }} entered{% endif %}{% if ch.matched %} <span class="muted small">(link measured on {{ ch.matched }})</span>{% else %} <span class="muted small">(no matched provider: index unchanged)</span>{% endif %}</td>
       <td class="num">{{ "%.4f"|format(ch.link) }}</td></tr>
   {% endfor %}</tbody>
@@ -65,7 +65,7 @@
   <thead><tr><th>Week</th><th class="num">Nominal</th><th class="num">Real</th><th class="num">Index</th><th>Tier</th><th class="num">Inputs</th><th>Status</th><th>Label</th></tr></thead>
   <tbody>
   {% for r in table %}
-  <tr><td class="mono nowrap">{{ r.date }}</td><td class="num">{{ m.ink(r.value, c.unit, r.ev) }}</td><td class="num">{{ r.real_value|money(c.unit) }}</td>
+  <tr><td class="id nowrap">{{ r.date }}</td><td class="num">{{ m.ink(r.value, c.unit, r.ev) }}</td><td class="num">{{ r.real_value|money(c.unit) }}</td>
       <td class="num">{% if r.index_level is defined and r.index_level is not none %}{{ "%.1f"|format(r.index_level) }}{% else %}—{% endif %}</td>
       <td>{{ r.tier_pool|tier_short }}</td><td class="num">{{ r.n_inputs }}</td>
       <td>{% if r.status == "ok" %}ok{% elif r.status == "suppressed_confidential" %}withheld{% elif r.value is none %}no value{% else %}carried{% if r.carried_from %} from {{ r.carried_from }}{% endif %}{% endif %}{% for f in r.flags or [] %}{% if f not in ("suppressed_confidential", "lt4_contributors") %} <span class="flag">{{ f|flagtext }}</span>{% endif %}{% endfor %}{% if r.outliers %} <span class="flag">outlier flag</span>{% endif %}</td>
@@ -76,7 +76,7 @@
 </div>
 
 <nav class="series-nav" aria-label="Other series">
-  {% for o in cards %}<a href="{{ o.code }}.html"{% if o.code == c.code %} aria-current="page"{% endif %}><span class="mono">{{ o.code }}</span> {{ o.short }}</a>{% endfor %}
+  {% for o in cards %}<a href="{{ o.code }}.html"{% if o.code == c.code %} aria-current="page"{% endif %}>{{ o.short }}</a>{% endfor %}
 </nav>
 </div>
 {% endblock %}

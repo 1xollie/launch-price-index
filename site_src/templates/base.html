@@ -4,15 +4,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{{ site.name }} · the price of orbit{% endblock %}</title>
+<title>{% block title %}{{ site.name }} · the reference price for space launch{% endblock %}</title>
 <meta name="description" content="{% block desc %}{{ site.name }} publishes the {{ site.index_name }} ({{ site.index_short }}): an independent weekly price benchmark for space launch. Every number traces to an archived source.{% endblock %}">
 <meta property="og:title" content="{{ self.title() }}">
 <meta property="og:description" content="{{ self.desc() }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ site.url }}{{ page if page != 'index.html' else '' }}">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#05070A">
-<link rel="preload" href="{{ root }}fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="{% if page == 'index.html' %}#000000{% else %}#ffffff{% endif %}">
+<link rel="preload" href="{{ root }}fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ root }}style.css">
 <link rel="icon" href="{{ root }}favicon.svg" type="image/svg+xml">
 </head>
@@ -22,11 +21,11 @@
   <div class="wrap bar">
     <a class="brand" href="{{ root }}index.html" aria-label="{{ site.name }}, home">{{ m.mark() }}<span>{{ site.name }}</span></a>
     <nav aria-label="Main">
-      <a href="{{ root }}index.html#print"{% if page == "index.html" %} aria-current="page"{% endif %}>Index</a>
+      <a href="{{ root }}index.html#index">Index</a>
       <a href="{{ root }}methodology.html"{% if page == "methodology.html" %} aria-current="page"{% endif %}>Methodology</a>
       <a href="{{ root }}sources.html"{% if page == "sources.html" %} aria-current="page"{% endif %}>Sources</a>
       <a href="{{ root }}status.html"{% if page == "status.html" %} aria-current="page"{% endif %}>Status</a>
-      <a class="nav-cta" href="{{ root }}index.html#contribute">Contribute</a>
+      <a href="{{ root }}index.html#contribute">Contribute</a>
     </nav>
   </div>
 </header>
@@ -43,16 +42,25 @@
 <footer class="site-foot">
   <div class="wrap">
     <div class="foot-top">
-      <p class="foot-brand">{{ m.mark() }}<span>{{ site.name }}</span></p>
-      <p class="label">{{ site.city }} · independent · run by its founder</p>
+      <p class="brand">{{ m.mark() }}<span>{{ site.name }}</span></p>
+      <nav aria-label="Footer">
+        <a href="{{ root }}methodology.html">Methodology</a>
+        <a href="{{ root }}sources.html">Sources</a>
+        <a href="{{ root }}status.html">Status</a>
+        <a href="{{ root }}data/prints.csv">prints.csv</a>
+        <a href="{{ root }}data/composite.csv">composite.csv</a>
+        <a href="{{ root }}data/observations.csv">observations.csv</a>
+        <a href="{{ root }}data/latest.json">latest.json</a>
+        <a href="{{ site.repo }}">Source code</a>
+      </nav>
     </div>
-    <p>{{ site.index_short }} print of {{ print_date|date }} · methodology v{{ version }} · built {{ as_of|date }}. Prints dated before {{ live_from|date }} are reconstructed from archived sources. Composite: 100 = week of {{ base_date|date }}. List prices (tier 3) are what providers publish, not what customers pay.</p>
-    <p>{{ site.name }} is not authorised or supervised by any financial regulator, and the {{ site.index_short }} is not a regulated benchmark. The administrator never trades on its own account.</p>
-    <p><a href="{{ root }}data/prints.csv">prints.csv</a> · <a href="{{ root }}data/composite.csv">composite.csv</a> · <a href="{{ root }}data/observations.csv">observations.csv</a> · <a href="{{ root }}data/latest.json">latest.json</a> · <a href="{{ site.repo }}">source code</a></p>
-    <p class="muted">Launch log and payload masses: data from GCAT (J. McDowell, <a href="https://planet4589.org/space/gcat/">planet4589.org/space/gcat</a>), CC-BY. FX: ECB euro reference rates. CPI: US BLS CPI-U via FRED. Typefaces: Archivo and Martian Mono, SIL Open Font License.</p>
+    <div class="foot-fine">
+      <p>{{ site.index_short }} print of {{ print_date|date }} · methodology v{{ version }} · built {{ as_of|date }}. Prints dated before {{ live_from|date }} are reconstructed from archived sources. Composite: 100 = week of {{ base_date|date }}. List prices (tier 3) are what providers publish, not what customers pay.</p>
+      <p>{{ site.name }} is an independent benchmark run from {{ site.city }} by its founder. It is not authorised or supervised by any financial regulator, and the {{ site.index_short }} is not a regulated benchmark. The administrator never trades on its own account.</p>
+      <p>Launch log and payload masses: data from GCAT (J. McDowell, <a href="https://planet4589.org/space/gcat/">planet4589.org/space/gcat</a>), CC-BY. FX: ECB euro reference rates. CPI: US BLS CPI-U via FRED. Photograph: NASA, ISS072-E-340644. Typeface: Inter, SIL Open Font License.</p>
+    </div>
   </div>
 </footer>
 <script src="{{ root }}chart.js" defer></script>
-{% block scripts %}{% endblock %}
 </body>
 </html>

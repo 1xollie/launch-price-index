@@ -5,12 +5,12 @@
   {% for i in items %}
   <li class="obs" id="{{ i.o.id }}">
     <div class="obs-head">
-      <a class="mono obs-id" href="#{{ i.o.id }}">{{ i.o.id }}</a>
+      <a class="id obs-id" href="#{{ i.o.id }}">{{ i.o.id }}</a>
       <span class="obs-who">{{ i.r.provider }} · {{ i.r.vehicle }}</span>
       <span class="muted">{{ i.r.service }}{% if i.r.orbit %} · {{ i.r.orbit }}{% endif %}{% if i.r.government == "Y" %} · government{% endif %}{% if i.r.customer %} · {{ i.r.customer }}{% endif %}</span>
     </div>
     <dl class="obs-facts">
-      <div><dt>Series</dt><dd>{% if i.o.series %}<a class="mono" href="series/{{ i.o.series }}.html">{{ i.o.series }}</a>{% else %}—{% endif %}</dd></div>
+      <div><dt>Series</dt><dd>{% if i.o.series %}<a class="id" href="series/{{ i.o.series }}.html">{{ i.o.series }}</a>{% else %}—{% endif %}</dd></div>
       <div><dt>Tier</dt><dd>{% if i.r.tier %}{{ i.r.tier }} · {{ tiers[i.r.tier|int] }}{% else %}—{% endif %}</dd></div>
       <div><dt>As stated</dt><dd>{{ i.native }}</dd></div>
       <div><dt>Normalised</dt><dd class="num">{{ i.usd|money(i.unit) }}</dd></div>
@@ -27,7 +27,7 @@
 {% endmacro %}
 {% block main %}
 <div class="wrap page-head">
-  <p class="label">Sources</p>
+  <p class="kicker">Sources</p>
   <h1>The ledger</h1>
   <p class="lede">Every price observation, with its source, an archived copy, the exact words it relies on, and the date. Observations that were checked and rejected stay listed with the reason, so the audit trail is complete.</p>
   <p class="jump"><a href="#used">Used in the index ({{ groups.used|length }})</a> <a href="#outside">Collected, not in any segment ({{ groups.outside|length }})</a> <a href="#excluded">Checked and excluded ({{ groups.excluded|length }})</a> <a href="#gaps">Known gaps</a> <a href="#vehicles">Vehicle capacities</a> <a href="#reference">Reference data</a> <a href="data/observations.csv">observations.csv</a></p>

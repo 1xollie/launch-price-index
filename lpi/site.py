@@ -3,13 +3,9 @@
 Every figure on the site is read from the computed results (the same objects written to outputs/latest.json
 and outputs/prints.csv in the same run) or from the ledger. Nothing here states a price of its own.
 
-Visual rule used throughout: ink is evidence. A print's evidence class decides how it is drawn:
-  e12       tier 1-2 (executed contracts, firm quotes)   heaviest
-  e3        tier 3 (published list prices)               regular
-  e4        tier 4 (documented assessment)               light
-  carried   no admissible input; last value carried      hollow
-  void      no value                                     hatched
-  withheld  suppressed for confidentiality               bar
+Each print carries an evidence class, used for labels, chart line styles and the coverage strips:
+  e12 tier 1-2 · e3 tier 3 · e4 tier 4 · carried (no admissible input, last value carried) ·
+  void (no value) · withheld (suppressed for confidentiality)
 """
 from __future__ import annotations
 
@@ -260,29 +256,6 @@ def chart_html(points, unit, cid, caption=""):
         f'</figure>')
 
 
-def orbits_svg(n_stages, here=0):
-    """Concentric orbits joined by Hohmann transfer arcs. The orbit reached so far is drawn solid; the rest dashed."""
-    cx, cy, r0, gap = 210, 210, 44, 50
-    radii = [r0 + gap * i for i in range(n_stages)]
-    out = [f'<svg class="orbits" viewBox="0 0 420 420" role="img" '
-           f'aria-label="Diagram: {n_stages} concentric orbits joined by transfer arcs. Only the innermost is drawn solid.">',
-           f'<circle class="body" cx="{cx}" cy="{cy}" r="9"/>']
-    for i, r in enumerate(radii):
-        out.append(f'<circle class="orbit {"reached" if i <= here else "ahead"}" cx="{cx}" cy="{cy}" r="{r}"/>')
-    for i in range(n_stages - 1):
-        ra, rb = radii[i], radii[i + 1]
-        sgn = 1 if i % 2 == 0 else -1                    # start on the right, then alternate sides
-        x0, x1 = cx + sgn * ra, cx - sgn * rb
-        a, b = (ra + rb) / 2, math.sqrt(ra * rb)
-        out.append(f'<path class="transfer" d="M{x0} {cy} A{a:g} {b:.2f} 0 0 0 {x1} {cy}"/>')
-        out.append(f'<circle class="burn" cx="{x1}" cy="{cy}" r="3.2"/>')
-    out.append(f'<circle class="here" cx="{cx + radii[here]}" cy="{cy}" r="6.5"/>')
-    for i, r in enumerate(radii):
-        out.append(f'<text class="olab" x="{cx}" y="{cy - r - 6}" text-anchor="middle">{i + 1}</text>')
-    out.append("</svg>")
-    return Markup("".join(out))
-
-
 # ---------------------------------------------------------------- build
 def load_site_config() -> dict:
     p = ROOT / "config" / "site.yaml"
@@ -405,7 +378,7 @@ def build(cfg: dict, res: dict) -> None:
            gaps=gaps, n_obs=len(public_obs),
            n_obs_used=sum(1 for o in public_obs if o.active and not o.exclusion and o.series),
            n_obs_excluded=sum(1 for o in public_obs if not o.active),
-           years=year_marks(dates), orbits=orbits_svg(4))
+           years=year_marks(dates))
 
     for c in cards:
         s, m = c["code"], c["metric"]
