@@ -10,7 +10,3 @@ repo: https://github.com/1xollie/launch-price-index
 # Public contact address for contributors, data users and corrections.
 # Leave empty and the site says plainly that no address is published yet.
 contact_email: ""
-
-# Ledger row quoted on the home page as an example of a base price being reset by announcement.
-# If the row is ever removed from the ledger the exhibit disappears; nothing is substituted.
-exhibit_price_reset: RKL-NEU-20261109

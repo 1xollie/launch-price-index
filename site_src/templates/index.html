@@ -1,368 +1,178 @@
 {% extends "base.html" %}
+{% block bodyclass %}home{% endblock %}
+{% block scripts %}<script src="orbit.js" defer></script>{% endblock %}
 {% block main %}
 {% set n_seg = commercial|length %}
 {% set n12 = commercial|selectattr("ev", "equalto", "e12")|list|length %}
-{% set n3 = commercial|selectattr("ev", "equalto", "e3")|list|length %}
-{% set n4 = commercial|selectattr("ev", "equalto", "e4")|list|length %}
-{% set ncar = commercial|selectattr("ev", "equalto", "carried")|list|length %}
-{% set nvoid = commercial|selectattr("ev", "equalto", "void")|list|length %}
-{% set nwh = commercial|selectattr("ev", "equalto", "withheld")|list|length %}
+{% set by = {} %}{% for c in cards %}{% set _ = by.update({c.code: c}) %}{% endfor %}
 
-<section class="hero wrap">
-  <p class="kicker">{{ site.index_name }} · weekly · {{ site.city }}</p>
-  <h1>The price of reaching orbit, with the evidence attached.</h1>
-  <p class="lede">{{ site.name }} is an independent price benchmark for space launch. Each Monday the {{ site.index_name }} prints a price for {{ n_seg }} launch segments and a composite, built by public rules from sources anyone can check. Where the evidence runs out, the index says so.</p>
-  <p class="actions">
-    <a class="btn" href="#contribute">Contribute a price in confidence</a>
-    <a class="btn ghost" href="methodology.html">Read the methodology</a>
-    <a class="btn ghost" href="#use">Get the data</a>
-  </p>
+<section class="hero">
+  <canvas id="orbit" aria-hidden="true"{% for c in commercial if c.code.startswith("RS-") %} data-{{ c.code|lower }}="{{ c.ev }}"{% endfor %}></canvas>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <h1>The price of orbit.</h1>
+      <p class="lede">An independent weekly benchmark for space launch. Every number traces to an archived source.</p>
+      <p class="actions">
+        <a class="btn" href="#contribute">Contribute a price</a>
+        <a class="btn ghost" href="methodology.html">Methodology</a>
+      </p>
+    </div>
+    <div class="board" id="print">
+      <p class="label board-cap">{{ site.index_short }} · Mon {{ print_date|date }} · {% if live %}live{% else %}reconstructed{% endif %} · v{{ version }} · nominal USD</p>
+      <div class="cells5">
+        <a class="cell5 comp" href="#series">
+          <span class="label">{{ comp.code }}</span>
+          {{ m.ink(comp.rec.value, "index", comp.ev, "big") }}
+          <span class="tag{% if comp.live|length < comp.cells|length %} warn{% endif %}">{{ comp.live|length }} of {{ comp.cells|length }} segments live</span>
+        </a>
+        {% for c in commercial %}
+        <a class="cell5" href="series/{{ c.code }}.html">
+          <span class="label">{{ c.code }} <span class="lname">{{ c.short }}</span></span>
+          {{ m.ink(c.rec.value, c.unit, c.ev, "big") }}
+          {{ m.tag(c) }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
 </section>
 
-<section class="sheet-sec wrap" id="sheet" aria-labelledby="sheet-h">
-  <header class="sheet-head">
-    <h2 id="sheet-h">{{ site.index_short }} print of Monday {{ print_date|date(true) }}</h2>
-    <p>{% if live %}Live print{% else %}Reconstructed from archived sources; live prints begin {{ live_from|date }}{% endif %} · methodology v{{ version }} · nominal US dollars</p>
+<section class="band wrap" id="series">
+  <header class="band-head">
+    <p class="label">Print</p>
+    <h2>Weight is evidence.</h2>
+    {{ m.legend() }}
   </header>
-
-  <div class="sheet">
-    {# ---- composite #}
-    <details class="row row-comp">
-      <summary>
-        <span class="r-id"><span class="mono">{{ comp.code }}</span><span class="r-name">{{ comp.name }}</span></span>
-        <span class="r-val">{{ m.ink(comp.rec.value, "index", comp.ev, "big") }}<span class="r-unit">100 = week of {{ base_date|date }}</span></span>
-        <span class="r-basis">
-          {% if comp.rec.value is none %}<strong>Not published.</strong> The composite starts in the first week all {{ n_seg }} segments print.
-          {% else %}
-          <span class="cells" aria-hidden="true">{% for c in comp.cells %}<i class="cell{% if c.live %} tp-{{ c.ev }}{% else %} out{% endif %}"></i>{% endfor %}</span>
-          <strong>{{ comp.live|length }} of {{ comp.cells|length }} segments live.</strong>
-          {% if comp.live|length < comp.cells|length %}{% for c in comp.cells if not c.live %}{{ c.code }}{% if not loop.last %}, {% endif %}{% endfor %} {{ "is" if (comp.cells|length - comp.live|length) == 1 else "are" }} out; the fixed weights are renormalised across the rest.{% endif %}
-          {% if comp.since %}<span class="since">Unchanged since {{ comp.since|date }}.</span>{% endif %}
-          {% endif %}
-        </span>
-        <span class="r-more" aria-hidden="true"></span>
-      </summary>
-      <div class="r-detail">
-        <p>The composite is the fixed-weight average of the segment indices ({% for s, w in weights.items() %}{{ s }} {{ (w * 100)|round|int }}%{% if not loop.last %}, {% endif %}{% endfor %}{% if cfg.composite.weights_provisional %}; weights are provisional{% endif %}). It is chain-linked, so a provider entering or leaving, or a segment dropping out or rejoining, does not move it. A segment drops out when it has no value or has been carried forward for more than {{ cfg.composite.max_carry_weeks }} weeks. <a href="methodology.html#composite">How the composite works</a></p>
-        <table class="data">
-          <thead><tr><th>Segment</th><th class="num">Segment index</th><th>In the composite this week</th></tr></thead>
-          <tbody>{% for c in comp.cells %}<tr><td><a class="mono" href="series/{{ c.code }}.html">{{ c.code }}</a></td><td class="num">{% if c.level is not none %}{{ "%.1f"|format(c.level) }}{% else %}—{% endif %}</td><td>{% if c.live %}Live: {{ c.ev|evtext }}{% else %}Out: {{ c.ev|evtext }}{% endif %}</td></tr>{% endfor %}</tbody>
-        </table>
-        {% if comp_changes %}
-        <h3>Reweighting log</h3>
-        <ul class="plain">{% for ch in comp_changes %}<li><span class="mono">{{ ch.date }}</span> {% if ch.exited %}{{ ch.exited }} dropped out{% endif %}{% if ch.exited and ch.entered %}; {% endif %}{% if ch.entered %}{{ ch.entered }} rejoined{% endif %} <span class="muted">(no-move link; chained on {{ ch.matched or "none" }})</span></li>{% endfor %}</ul>
-        {% endif %}
-      </div>
-    </details>
-
-    {# ---- segments #}
-    {% for c in commercial %}
-    <details class="row">
-      <summary>
-        <span class="r-id"><span class="mono">{{ c.code }}</span><span class="r-name">{{ c.name }}</span></span>
-        <span class="r-val">{{ m.ink(c.rec.value, c.unit, c.ev, "big") }}<span class="r-unit">{{ c.sub }}</span></span>
-        <span class="r-basis">{{ m.basis(c, cfg) }} {{ m.flags(c.rec) }}
-          {% if c.since and c.ev in ("e12", "e3", "e4") %}<span class="since">Unchanged since {{ c.since|date }}.</span>{% endif %}</span>
-        <span class="r-more" aria-hidden="true"></span>
-      </summary>
-      <div class="r-detail">
-        {% if c.inputs %}
-        <h3>{% if c.ev == "carried" %}Inputs to the print it is carried from{% else %}Inputs to this print{% endif %}</h3>
-        <ul class="srcs">{% for i in c.inputs %}{{ m.source_item(i, c.unit, "", tiers) }}{% endfor %}</ul>
-        {% else %}<p class="empty">No public inputs.</p>{% endif %}
-        {% if c.n_conf %}<p class="muted">Plus {{ c.n_conf }} confidential contributor input{{ "s" if c.n_conf != 1 }}, counted but never shown.</p>{% endif %}
-        <p><a class="arrow" href="series/{{ c.code }}.html">{{ c.code }}: full history, every measure and every weekly print</a></p>
-      </div>
-    </details>
-    {% endfor %}
-
-    {# ---- government series #}
-    {% if gov %}
-    <p class="sheet-sub">Government purchases <span class="muted">Separate series, computed by the same rules. They never enter the commercial segments or the composite.</span></p>
-    {% for c in gov %}
-    <details class="row row-gov">
-      <summary>
-        <span class="r-id"><span class="mono">{{ c.code }}</span><span class="r-name">{{ c.name }}</span></span>
-        <span class="r-val">{{ m.ink(c.rec.value, c.unit, c.ev, "big") }}<span class="r-unit">{{ c.sub }}</span></span>
-        <span class="r-basis">{{ m.basis(c, cfg) }} {{ m.flags(c.rec) }}</span>
-        <span class="r-more" aria-hidden="true"></span>
-      </summary>
-      <div class="r-detail">
-        {% if c.inputs %}
-        <h3>{% if c.ev == "carried" %}Inputs to the print it is carried from{% else %}Inputs to this print{% endif %}</h3>
-        <ul class="srcs">{% for i in c.inputs %}{{ m.source_item(i, c.unit, "", tiers) }}{% endfor %}</ul>
-        {% else %}<p class="empty">No public inputs.</p>{% endif %}
-        <p><a class="arrow" href="series/{{ c.code }}.html">{{ c.code }}: full history</a></p>
-      </div>
-    </details>
-    {% endfor %}
-    {% endif %}
+  <div class="scroll">
+  <table class="data sheet">
+    <thead><tr><th>Series</th><th class="num">Print</th><th>Basis</th><th>Inputs</th><th>Sources</th><th>Level since</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="mono">{{ comp.code }}</span><span class="sname">{{ comp.name }}</span></td>
+        <td class="num">{{ m.ink(comp.rec.value, "index", comp.ev) }}</td>
+        <td><span class="tag{% if comp.live|length < comp.cells|length %} warn{% endif %}">{{ comp.live|length }} of {{ comp.cells|length }} live</span>{% for c in comp.cells if not c.live %} <span class="tag warn">{{ c.code }} out</span>{% endfor %}</td>
+        <td class="muted">{% for c in comp.cells %}{{ c.code }} {% if c.level is not none %}{{ "%.1f"|format(c.level) }}{% else %}—{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</td>
+        <td><a href="methodology.html#composite">Rule</a></td>
+        <td class="muted nowrap">{{ comp.since|date }}</td>
+      </tr>
+      {% for c in cards %}
+      <tr>
+        <td><a class="mono" href="series/{{ c.code }}.html">{{ c.code }}</a><span class="sname">{{ c.name }}</span></td>
+        <td class="num">{{ m.ink(c.rec.value, c.unit, c.ev) }}</td>
+        <td>{{ m.tag(c) }}</td>
+        <td class="muted nowrap">{% if c.ev in ("e12", "e3", "e4") %}{{ c.rec.n_inputs }} from {{ c.rec.n_contributors }} provider{{ "s" if c.rec.n_contributors != 1 }}{% else %}0 this week{% endif %}{% if c.n_conf %} · {{ c.n_conf }} confidential{% endif %}</td>
+        <td>{% for i in c.inputs %}<a class="mono" href="sources.html#{{ i.id }}">{{ i.id }}</a>{% if not loop.last %} {% endif %}{% else %}<span class="muted">—</span>{% endfor %}</td>
+        <td class="muted nowrap">{% if c.ev in ("e12", "e3", "e4") %}{{ c.since|date }}{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
   </div>
-
-  <div class="sheet-foot">
-    <div>
-      <h3>Ink is evidence</h3>
-      <p>The firmer the data behind a number, the more ink it gets. Open any row for its sources.</p>
-      {{ m.legend() }}
-    </div>
-    <div class="tally">
-      <h3>What this week rests on</h3>
-      <ul>
-        <li><b class="ink ink-e12">{{ n12 }}</b> of {{ n_seg }} commercial segments on executed contracts or firm quotes</li>
-        <li><b class="ink ink-e3">{{ n3 }}</b> on published list prices</li>
-        {% if n4 %}<li><b class="ink ink-e4">{{ n4 }}</b> on a documented assessment</li>{% endif %}
-        <li><b class="ink ink-carried lg">{{ ncar }}</b> carried forward with no fresh input</li>
-        {% if nvoid %}<li><b class="ink ink-e3">{{ nvoid }}</b> with no value</li>{% endif %}
-        {% if nwh %}<li><b class="ink ink-e3">{{ nwh }}</b> withheld for confidentiality</li>{% endif %}
-      </ul>
-      {% if n12 == 0 %}<p>A list price is what a provider publishes, not what a customer pays. Contract prices and firm quotes are what turn these numbers heavy. <a href="#contribute">Contribute one in confidence</a>.</p>{% endif %}
-    </div>
-  </div>
+  <p class="foot-note">Rideshare: USD per kg at {{ cfg.normalisation.rideshare_reference_kg }} kg. Dedicated: USD per launch. Composite: 100 = week of {{ base_date|date }}. Government series never enter the composite.</p>
 </section>
 
-<nav class="routes wrap" aria-label="What to do next">
-  <a href="#contribute"><span>You buy or broker launches</span><b>Contribute a price in confidence</b></a>
-  <a href="#use"><span>You insure, lend against or invest in space</span><b>Get the data</b></a>
-  <a href="#cite"><span>You write about launch</span><b>Cite the index</b></a>
-  <a href="#roadmap"><span>You fund companies</span><b>See where this goes</b></a>
-</nav>
-
-<section class="band wrap" id="why" aria-labelledby="why-h">
-  <div class="band-head">
-    <h2 id="why-h">Launch has prices. It has no reference price.</h2>
-    <p>Launches are bought on private contracts. The prices that are public sit on web pages, in user guides, on earnings calls and in award notices. They are stated in different units, and they change or disappear without notice. Anyone budgeting a mission, underwriting a launch or valuing a constellation works without a common number to point to.</p>
-    <p class="muted">The examples here are rows from the Hohmann ledger, quoted as recorded.</p>
-  </div>
-  <div class="exhibits">
-    {% if exhibits.withdrawn %}{% set e = exhibits.withdrawn %}
-    <article class="exhibit">
-      <h3>A published price can be withdrawn</h3>
-      <blockquote>“{{ e.row.quote }}”</blockquote>
-      <p>{{ e.row.provider }}, {{ e.row.vehicle }}: {{ e.native }}, price dated {{ e.row.price_date|date }}. <strong>Withdrawn {{ e.row.valid_to|date }}.</strong></p>
-      <p class="small">{{ e.row.notes }}</p>
-      <p class="src-meta"><a class="mono" href="sources.html#{{ e.id }}">{{ e.id }}</a> · <a href="{{ e.row.source_url }}" rel="nofollow noopener">source</a>{% if e.row.archive_url %} · <a href="{{ e.row.archive_url }}" rel="nofollow noopener">archived copy</a>{% endif %}</p>
-    </article>
-    {% endif %}
-    {% if exhibits.reset %}{% set e = exhibits.reset %}
-    <article class="exhibit">
-      <h3>A base price can be reset in one announcement</h3>
-      <blockquote>“{{ e.row.quote }}”</blockquote>
-      <p>{{ e.row.provider }}, {{ e.row.vehicle }}: {{ e.native }}, price dated {{ e.row.price_date|date }}.</p>
-      {% if e.row.notes %}<p class="small">{{ e.row.notes }}</p>{% endif %}
-      <p class="src-meta"><a class="mono" href="sources.html#{{ e.id }}">{{ e.id }}</a> · <a href="{{ e.row.source_url }}" rel="nofollow noopener">source</a>{% if e.row.archive_url %} · <a href="{{ e.row.archive_url }}" rel="nofollow noopener">archived copy</a>{% endif %}</p>
-    </article>
-    {% endif %}
-    {% if exhibits.shapes %}
-    <article class="exhibit">
-      <h3>One market, {{ exhibits.shapes|length }} ways of stating a price</h3>
-      <ul class="shapes">
-        {% for s in exhibits.shapes %}<li><b>{{ s.native }}</b><span>{{ s.row.provider }} {{ s.row.vehicle }} · {{ s.shape }} · <a class="mono" href="sources.html#{{ s.id }}">{{ s.id }}</a></span></li>{% endfor %}
-      </ul>
-      <p class="small">The index converts what it can to US dollars per kilogram for a {{ cfg.normalisation.rideshare_reference_kg }} kg rideshare payload, or US dollars per dedicated launch. What cannot be converted without guessing is left out.</p>
-    </article>
-    {% endif %}
-  </div>
-</section>
-
-<section class="band wrap contribute" id="contribute" aria-labelledby="con-h">
-  <div class="band-head">
-    <p class="kicker">For satellite operators and launch brokers</p>
-    <h2 id="con-h">The index is only as good as the prices people actually pay.</h2>
-    <p>You hold the data the index lacks: executed contracts and firm quotes. Share a price in confidence and the segment you buy in stops resting on list prices.</p>
-    <p class="count-line">Confidential contributor inputs in the index today: <b class="ink ink-e12">{{ n_conf_total }}</b></p>
-  </div>
-  <div class="con-grid">
-    <div>
-      <h3>What is useful</h3>
-      <ul class="plain ticks">
-        <li>The price of the launch service alone, as contracted or firmly quoted</li>
-        <li>The date the price was set, the vehicle, and the orbit or segment</li>
-        <li>For rideshare, the payload mass the price covers</li>
-        <li>Whether the buyer is commercial or government</li>
-      </ul>
-      <p class="small muted">Excluded from every price: deployers and dispensers, broker margin, orbital transfer, insurance, rebooking fees and taxes.</p>
-    </div>
-    <div>
-      <h3>What happens to it</h3>
-      <ul class="plain ticks">
-        <li>It is stored in a private repository, never in the public one or its history</li>
-        <li>Your name, your figure and the observation itself are never published; the site shows only a count of confidential inputs</li>
-        <li>A print that would rest on confidential inputs from fewer than {{ cfg.confidentiality.min_private_contributors }} contributors is withheld</li>
-        <li>Your documents are never sent to a public web archive</li>
-      </ul>
-      <p class="small"><a href="methodology.html#10-confidential-contributor-data">The confidentiality rules in full</a></p>
-    </div>
-    <div class="con-act">
-      <h3>How to share one</h3>
-      {% if site.contact_email %}
-      <p>Email the founder directly. Say what you can share and on what terms; send nothing confidential until you are satisfied with them.</p>
-      <p>{{ m.contact(site, "Contributing a price to the " ~ site.index_short, site.contact_email) }}</p>
-      {% else %}
-      <p><strong>No contact address is published yet.</strong> Until one is, open an issue on the repository to ask for a private channel.</p>
-      <p class="warn">Issues are public. Do not put a price, a counterparty or a document in one.</p>
-      <p>{{ m.contact(site, "", "Ask for a private channel") }}</p>
-      {% endif %}
-    </div>
-  </div>
-</section>
-
-<section class="band wrap" id="unknowns" aria-labelledby="unk-h">
-  <div class="band-head">
-    <h2 id="unk-h">What the index doesn't know</h2>
-    <p>A benchmark that hides its thin spots can't be relied on where it matters. Each strip below is one series, one cell per week since {{ first_date|date }}. Hatching means there was no price that met the rules, so none was printed.</p>
-  </div>
+<section class="band wrap" id="coverage">
+  <header class="band-head">
+    <p class="label">Coverage</p>
+    <h2>What the index doesn't know.</h2>
+    <p>One cell per week since {{ first_date|date }}. Hatched means no price met the rules, so none was printed.</p>
+  </header>
   <div class="tapes">
     <div class="tape-years" aria-hidden="true"><div class="tape-scale">{% for y in years %}<span style="left:{{ y.left }}%">{{ y.year }}</span>{% endfor %}</div></div>
-    <a class="tape-row" href="#sheet">
-      <span class="t-id"><span class="mono">{{ comp.code }}</span></span>
+    <a class="tape-row" href="#series">
+      <span class="t-id mono">{{ comp.code }}</span>
       {{ comp.tape }}
-      <span class="t-stat">{{ comp.weeks_full }} weeks in full · {{ comp.weeks_rew }} reweighted · {{ comp.weeks_void }} not published</span>
+      <span class="t-stat">{{ comp.weeks_full }} full · {{ comp.weeks_rew }} reweighted · {{ comp.weeks_void }} unpublished</span>
     </a>
     {% for c in cards %}
     <a class="tape-row" href="series/{{ c.code }}.html">
-      <span class="t-id"><span class="mono">{{ c.code }}</span></span>
+      <span class="t-id mono">{{ c.code }}</span>
       {{ c.tape }}
-      <span class="t-stat">{% for ev, n in c.stats.items() %}{{ n }} {{ {"e12": "on contracts or quotes", "e3": "on list prices", "e4": "on assessment", "carried": "carried", "withheld": "withheld", "void": "with no value"}[ev] }}{% if not loop.last %} · {% endif %}{% endfor %}</span>
+      <span class="t-stat">{% for ev, n in c.stats.items() %}{{ n }} {{ {"e12": "contract", "e3": "list", "e4": "assessed", "carried": "carried", "withheld": "withheld", "void": "empty"}[ev] }}{% if not loop.last %} · {% endif %}{% endfor %}</span>
     </a>
     {% endfor %}
-    <ul class="tape-key" aria-label="Key">
-      <li><i class="tp tp-e12"></i>contracts and firm quotes</li>
-      <li><i class="tp tp-e3"></i>list prices</li>
-      <li><i class="tp tp-e4"></i>assessment</li>
-      <li><i class="tp tp-carried"></i>carried forward{% if comp.weeks_rew %}; composite reweighted{% endif %}</li>
-      <li><i class="tp tp-void"></i>no value</li>
-    </ul>
   </div>
-
-  <div class="two">
-    <div>
-      <h3>Composite, weekly</h3>
-      {{ comp_chart }}
-      <p class="small muted">Index level, nominal US dollar basis, from the base week ({{ base_date|date }}). Dashed: fewer than {{ n_seg }} live segments, so the composite is reweighted. <a href="data/composite.csv">composite.csv</a></p>
-    </div>
-    <div class="rules">
-      <h3>Rules the index does not bend</h3>
-      <ul class="plain ticks">
-        <li>No price is invented, interpolated or estimated. If it can't be sourced, it is left out and listed as a gap.</li>
-        <li>A list price is never presented as a transaction price.</li>
-        <li>A range is not a price. Taking its midpoint would be an estimate.</li>
-        <li>A price the provider has withdrawn is never carried forward.</li>
-        <li>Rejected observations stay in the ledger with the reason.</li>
-      </ul>
-      <p class="small">The ledger holds {{ n_obs }} public observations: {{ n_obs_used }} used in the index, {{ n_obs_excluded }} checked and excluded, each still listed. <a href="sources.html">Read the ledger</a></p>
-    </div>
+  <div class="chart-block">
+    <p class="label">{{ comp.code }} · weekly from base week · dashed = reweighted</p>
+    {{ comp_chart }}
   </div>
-
   {% if gaps %}
-  <details class="gaps-d" open>
-    <summary><h3>Known gaps, and what would close each one</h3></summary>
+  <details class="gaps-d">
+    <summary>Known gaps and what would close them</summary>
     <div class="prose gaps scroll">{{ gaps }}</div>
   </details>
   {% endif %}
 </section>
 
-<section class="band wrap" id="method" aria-labelledby="met-h">
-  <div class="band-head">
-    <h2 id="met-h">How a print is made</h2>
-    <p>The same five steps, every Monday at 07:00 UTC, for every week back to {{ first_date|date }}. The rules and the code that applies them are public.</p>
-  </div>
-  <ol class="steps">
-    <li><h3>Capture</h3><p>A price enters the ledger with its source, its date, the exact words it rests on and an archived copy.</p></li>
-    <li><h3>Grade</h3><p>Each observation gets a tier. Targets, ranges and unattributed figures are excluded, and stay listed with the reason.</p></li>
-    <li><h3>Normalise</h3><p>Converted to US dollars at the ECB rate on the price date. Rideshare is priced for a {{ cfg.normalisation.rideshare_reference_kg }} kg payload; dedicated launch, per launch.</p></li>
-    <li><h3>Aggregate</h3><p>The highest tier with enough inputs wins. Within it: the median per provider, then a weighted median across providers, each capped at {{ (cfg.calculation.contributor_cap * 100)|round|int }}%.</p></li>
-    <li><h3>Print</h3><p>Published with its tier, its inputs and its flags. If nothing qualifies, the last value is carried and marked as carried.</p></li>
+<section class="band wrap contribute" id="contribute">
+  <header class="band-head">
+    <p class="label">Contribute</p>
+    <h2><span class="ink ink-e12">{{ n12 }}</span> of {{ n_seg }} segments rest on a price someone actually paid.</h2>
+    <p>Operators and brokers hold the contracts and quotes that would change that.</p>
+  </header>
+  <ul class="terms">
+    <li><b>Private</b>Stored outside the public repository.</li>
+    <li><b>Aggregated</b>Your name and figure are never published.</li>
+    <li><b>Withheld</b>No print on fewer than {{ cfg.confidentiality.min_private_contributors }} contributors.</li>
+    <li><b>Counted</b>Confidential inputs today: {{ n_conf_total }}.</li>
+  </ul>
+  <p class="actions">
+    {% if site.contact_email %}{{ m.contact(site, "Contributing a price to the " ~ site.index_short, site.contact_email) }}
+    {% else %}{{ m.contact(site, "", "Ask for a private channel") }}{% endif %}
+    <a class="btn ghost" href="methodology.html#10-confidential-contributor-data">Confidentiality rules</a>
+  </p>
+  {% if not site.contact_email %}<p class="foot-note warn">No contact address is published yet. The button opens a public issue: never put a price in it.</p>{% endif %}
+</section>
+
+<section class="band wrap" id="method">
+  <header class="band-head">
+    <p class="label">Method</p>
+    <h2>No price is invented, interpolated or estimated.</h2>
+  </header>
+  <ol class="chain">
+    <li>Capture</li><li>Grade</li><li>Normalise</li><li>Aggregate</li><li>Print</li>
   </ol>
-  <div class="two">
-    <div>
-      <h3>The four data tiers</h3>
-      <table class="data tiers">
-        <tbody>
-          {% for t, name in tiers.items() %}<tr><td class="num"><span class="ink ink-{{ 'e12' if t < 3 else ('e3' if t == 3 else 'e4') }}">{{ t }}</span></td><td>{{ name }}</td></tr>{% endfor %}
-        </tbody>
-      </table>
-      <p class="small muted">Tier 1–2 inputs come from a {{ cfg.calculation.window_weeks }}-week window. A print needs at least {{ cfg.calculation.min_tier12_inputs }} of them; otherwise it falls back to tier 3, then tier 4.</p>
-    </div>
-    <div>
-      <h3>Read the rules</h3>
-      <p>The methodology is versioned, with a changelog that records every restatement and its before-and-after values. Corrections are made in the ledger, never by overriding a print.</p>
-      <p><a class="arrow" href="methodology.html">Methodology v{{ version }}</a></p>
-      <p><a class="arrow" href="sources.html">Every source, with its archived copy</a></p>
-      <p><a class="arrow" href="status.html">Scraper health and review queue</a></p>
-    </div>
-  </div>
+  <ul class="tierline">
+    {% for t, name in tiers.items() %}<li><span class="ink ink-{{ 'e12' if t < 3 else ('e3' if t == 3 else 'e4') }}">{{ t }}</span>{{ name }}</li>{% endfor %}
+  </ul>
+  <p class="actions">
+    <a class="btn ghost" href="methodology.html">Methodology v{{ version }}</a>
+    <a class="btn ghost" href="sources.html">Ledger · {{ n_obs }} observations</a>
+    <a class="btn ghost" href="status.html">Status</a>
+  </p>
 </section>
 
-<section class="band wrap" id="use" aria-labelledby="use-h">
-  <div class="band-head">
-    <p class="kicker">For insurers, lenders, investors and analysts</p>
-    <h2 id="use-h">Take the data</h2>
-    <p>Every print since {{ first_date|date }} is free to download, with its tier, its inputs and its flags in the same row. No account is needed. The files are rebuilt each week from the ledger.</p>
-  </div>
-  <div class="two">
-    <div>
-      <table class="data files">
-        <tbody>
-          <tr><td><a class="mono" href="data/prints.csv">prints.csv</a></td><td>Every weekly print for every series and measure, with tier, input count, flags and input IDs</td></tr>
-          <tr><td><a class="mono" href="data/composite.csv">composite.csv</a></td><td>The composite, with the live segments each week</td></tr>
-          <tr><td><a class="mono" href="data/observations.csv">observations.csv</a></td><td>The public ledger: every observation, source, archive link and quote</td></tr>
-          <tr><td><a class="mono" href="data/observations_normalised.csv">observations_normalised.csv</a></td><td>Each observation converted to US dollars, with the FX rate used</td></tr>
-          <tr><td><a class="mono" href="data/composition_changes.csv">composition_changes.csv</a></td><td>Every provider entry and exit, and every composite reweighting</td></tr>
-          <tr><td><a class="mono" href="data/latest.json">latest.json</a></td><td>The latest print, for machines</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div>
-      <h3>Using it in a policy, a loan or a contract</h3>
-      <p>There is no licence for that yet, and today's prints are not strong enough to settle a contract against: see what they rest on above. If you would use a launch benchmark once it is, say what you would need from it. That decides what gets built.</p>
-      <p>{{ m.contact(site, "Using the " ~ site.index_short, "Say what you need", "btn ghost") }}</p>
-      <h3 id="cite">Citing it</h3>
-      <p class="cite">{{ site.index_name }} ({{ site.index_short }}), print of {{ print_date|date(true) }}, methodology v{{ version }}. {{ site.url }}</p>
-      {% set ex = commercial|selectattr("ev", "in", ["e12", "e3", "e4"])|first %}
-      <p class="small muted">Quote the tier with the figure{% if ex %}, for example “{{ ex.short }}: {{ ex.rec.value|money(ex.unit) }} ({{ ex.rec.tier_pool|tier_label|lower }})”{% endif %}. Prints dated before {{ live_from|date }} are reconstructions and should be described as such.</p>
-    </div>
-  </div>
+<section class="band wrap" id="use">
+  <header class="band-head">
+    <p class="label">Data</p>
+    <h2>Free to download. Rebuilt weekly.</h2>
+  </header>
+  <p class="files">
+    <a href="data/prints.csv">prints.csv</a>
+    <a href="data/composite.csv">composite.csv</a>
+    <a href="data/observations.csv">observations.csv</a>
+    <a href="data/observations_normalised.csv">observations_normalised.csv</a>
+    <a href="data/composition_changes.csv">composition_changes.csv</a>
+    <a href="data/latest.json">latest.json</a>
+  </p>
+  <p class="label" id="cite">Cite as</p>
+  <p class="cite">{{ site.index_name }} ({{ site.index_short }}), print of {{ print_date|date(true) }}, methodology v{{ version }}. {{ site.url }}</p>
+  <p class="foot-note">Quote the tier with the figure. No licence exists yet for use in contracts.</p>
 </section>
 
-<section class="band wrap" id="roadmap" aria-labelledby="road-h">
-  <div class="band-head">
-    <h2 id="road-h">Where this goes</h2>
-    <p>A Hohmann transfer moves a spacecraft from one orbit to the next with two burns and the least energy. The company is meant to climb the same way: each stage is only reachable from the one below it.</p>
-    <p class="muted">Only the first stage exists. The others are intentions, drawn dashed, and none has a date.</p>
-  </div>
+<section class="band wrap" id="roadmap">
+  <header class="band-head">
+    <p class="label">Trajectory</p>
+    <h2>Each orbit is reached from the one below.</h2>
+  </header>
   <div class="road">
     {{ orbits }}
     <ol class="stages">
-      <li class="reached"><h3>Reference data</h3><p>A weekly index with a public ledger and a public methodology. This is what exists today.</p></li>
-      <li><h3>A licensed benchmark</h3><p>Prices that insurance policies, loans and launch contracts can settle against. It needs transaction data and governance the index does not have yet.</p></li>
-      <li><h3>A forward market</h3><p>Forward prices for launch capacity, so a launch years out can be budgeted and hedged. It needs a benchmark both sides of a trade accept.</p></li>
-      <li><h3>The wider orbital economy</h3><p>Reference prices for what is bought and sold in orbit, beyond the ride there.</p></li>
+      <li class="reached"><b>Reference data</b><span class="tag">Live</span></li>
+      <li><b>Licensed benchmark</b><span class="tag dim">Not built</span></li>
+      <li><b>Forward market</b><span class="tag dim">Not built</span></li>
+      <li><b>Orbital economy</b><span class="tag dim">Not built</span></li>
     </ol>
-  </div>
-</section>
-
-<section class="band wrap" id="about" aria-labelledby="about-h">
-  <div class="band-head">
-    <h2 id="about-h">Who runs it</h2>
-  </div>
-  <div class="about">
-    <div>
-      <h3>One founder, in {{ site.city }}</h3>
-      <p>{{ site.name }} was started in 2026 by a solo founder, aged 20 at the time. There is no team page because there is no team. What exists is on this site: a ledger, a methodology, and a print every Monday.</p>
-    </div>
-    <div>
-      <h3>Independent</h3>
-      <p>{{ site.name }} does not sell or broker launches. Any future marketplace or brokering activity will be kept separate from the index and disclosed publicly, and the administrator never trades on its own account. <a href="methodology.html#12-conflicts-of-interest">Conflicts policy</a></p>
-    </div>
-    <div>
-      <h3>Not a regulated benchmark</h3>
-      <p>{{ site.name }} is not authorised or supervised by any regulator. Its rules follow the practice of price reporting in oil and freight: a published methodology, a hierarchy of evidence, an audit trail, and a corrections process.</p>
-    </div>
-    <div>
-      <h3>Found an error?</h3>
-      <p>Report it and the source is rechecked. A confirmed correction is made in the ledger, every affected print is restated, and the change is logged. <a href="methodology.html#11-corrections">Corrections process</a></p>
-      <p>{% if site.contact_email %}{{ m.contact(site, "Correction to the " ~ site.index_short, site.contact_email, "") }} · {% endif %}<a href="{{ site.repo }}/issues/new">Open an issue</a></p>
-    </div>
   </div>
 </section>
 {% endblock %}

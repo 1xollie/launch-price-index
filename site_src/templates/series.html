@@ -3,10 +3,10 @@
 {% block desc %}{{ c.name }}: weekly {{ site.index_short }} prints since {{ first_date|date }}, with the tier, inputs and sources behind each one.{% endblock %}
 {% block main %}
 <div class="wrap page-head series-head">
-  <p class="kicker"><a href="../index.html#sheet">{{ site.index_short }}</a> / <span class="mono">{{ c.code }}</span> · print of {{ print_date|date }}{% if not live %} · reconstructed{% endif %}</p>
+  <p class="label"><a href="../index.html#series">{{ site.index_short }}</a> / <span class="mono">{{ c.code }}</span> · print of {{ print_date|date }}{% if not live %} · reconstructed{% endif %}</p>
   <h1>{{ c.name }}</h1>
   <div class="s-print">
-    <p class="s-val">{{ m.ink(c.rec.value, c.unit, c.ev, "huge") }}<span class="r-unit">{{ metric_label }}</span></p>
+    <p class="s-val">{{ m.ink(c.rec.value, c.unit, c.ev, "huge") }}<span class="label">{{ metric_label }}</span></p>
     <div class="s-basis">
       <p>{{ m.basis(c, cfg) }}</p>
       <p class="muted">{{ c.rec.data_label }}{% if c.since and c.ev in ("e12", "e3", "e4") %} · unchanged since {{ c.since|date }}{% endif %}</p>
@@ -22,13 +22,7 @@
 <div class="wrap">
 <h2 class="h-sec">Weekly prints, nominal</h2>
 {{ chart }}
-<ul class="tape-key" aria-label="Key">
-  <li><i class="tp tp-e12"></i>contracts and firm quotes</li>
-  <li><i class="tp tp-e3"></i>list prices</li>
-  <li><i class="tp tp-e4"></i>assessment</li>
-  <li><i class="tp tp-carried"></i>carried forward (dashed line)</li>
-  <li><i class="tp tp-void"></i>no value (hatched)</li>
-</ul>
+<p class="foot-note">Line weight follows the data tier. Dashed: carried forward. Hatched: no value.</p>
 
 <h2 class="h-sec">{% if c.ev == "carried" %}Inputs to the print it is carried from{% else %}Inputs to the latest print{% endif %}</h2>
 {% if c.inputs %}<ul class="srcs">{% for i in c.inputs %}{{ m.source_item(i, c.unit, "../", tiers) }}{% endfor %}</ul>

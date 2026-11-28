@@ -41,12 +41,22 @@
 <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" class="m-o"/><circle cx="16" cy="16" r="5" class="m-i"/><path d="M21 16A9.25 8.22 0 0 0 2.5 16" class="m-t"/><circle cx="21" cy="16" r="1.9" class="m-d"/><circle cx="2.5" cy="16" r="1.9" class="m-d"/></svg>
 {%- endmacro %}
 
+{% macro tag(c) -%}
+{% set r = c.rec %}
+{% if c.ev == "e12" %}<span class="tag">T1–2 contract / quote</span>
+{%- elif c.ev == "e3" %}<span class="tag">T3 list price</span>
+{%- elif c.ev == "e4" %}<span class="tag">T4 assessment</span>
+{%- elif c.ev == "carried" %}<span class="tag warn">Carried{% if r.carried_from %} from {{ r.carried_from|date }}{% endif %}</span>
+{%- elif c.ev == "withheld" %}<span class="tag warn">Withheld</span>
+{%- else %}<span class="tag warn">No value</span>{% endif %}
+{%- endmacro %}
+
 {% macro legend() -%}
-<ul class="legend" aria-label="How to read the ink">
-  <li><span class="ink ink-e12">Heavy</span> <span>executed contracts and firm quotes <span class="muted">· tier 1–2</span></span></li>
-  <li><span class="ink ink-e3">Regular</span> <span>published list prices <span class="muted">· tier 3</span></span></li>
-  <li><span class="ink ink-e4">Light</span> <span>documented assessment <span class="muted">· tier 4</span></span></li>
-  <li><span class="ink ink-carried lg">Hollow</span> carried forward: no admissible input this week</li>
-  <li><span class="ink ink-void">—</span> no value: nothing to print, nothing carried</li>
+<ul class="legend" aria-label="How to read the numbers">
+  <li><span class="ink ink-e12">Heavy</span> contract or firm quote</li>
+  <li><span class="ink ink-e3">Regular</span> list price</li>
+  <li><span class="ink ink-e4">Light</span> assessment</li>
+  <li><span class="ink ink-carried lg">Hollow</span> carried, no fresh input</li>
+  <li><span class="ink ink-void">—</span> no value</li>
 </ul>
 {%- endmacro %}

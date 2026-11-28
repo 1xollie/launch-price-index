@@ -90,22 +90,6 @@ def fmt_native(row):
     return " ".join(parts) or "—"
 
 
-def native_shape(row):
-    """How the source states its price (for the 'units' exhibit)."""
-    cur = row.get("currency") or "USD"
-    if num(row.get("bundle_total")) is not None:
-        return f"multi-launch bundle, {cur}"
-    if num(row.get("block_price")) is not None and num(row.get("per_kg_price")) is not None:
-        return f"block plus per-kilogram rate, {cur}"
-    if num(row.get("block_price")) is not None:
-        return f"block price, {cur}"
-    if num(row.get("per_kg_price")) is not None:
-        return f"per-kilogram rate, {cur}"
-    if num(row.get("launch_price")) is not None:
-        return f"per launch, {cur}"
-    return None
-
-
 def tier_label(pool):
     return {"1-2": "Tier 1–2 · executed contracts and firm quotes", "3": "Tier 3 · published list prices",
             "4": "Tier 4 · documented assessment"}.get(pool or "", "No data")
@@ -403,22 +387,6 @@ def build(cfg: dict, res: dict) -> None:
     n_conf_total = sum(1 for o in res["obs"] if o.confidential)
     public_obs = [o for o in res["obs"] if not o.confidential]
 
-    # ---- exhibits: things the ledger has recorded, quoted verbatim, never paraphrased into new figures
-    def exhibit(obs_id):
-        r = obs_rows.get(obs_id)
-        return {"id": obs_id, "row": r, "native": fmt_native(r)} if r else None
-    shapes = {}
-    for o in sorted(public_obs, key=lambda o: o.price_date or dt.date.min):
-        r = obs_rows.get(o.id)
-        sh = native_shape(r) if r and o.price_date and o.active else None
-        if sh:
-            shapes[sh] = {"shape": sh, "id": o.id, "row": r, "native": fmt_native(r)}   # latest per shape wins
-    exhibits = {"withdrawn": next(({"id": o.id, "row": obs_rows[o.id], "native": fmt_native(obs_rows[o.id])}
-                                   for o in sorted(public_obs, key=lambda o: o.valid_to or dt.date.min, reverse=True)
-                                   if o.valid_to and o.id in obs_rows), None),
-                "reset": exhibit(site.get("exhibit_price_reset", "")),
-                "shapes": sorted(shapes.values(), key=lambda x: x["shape"])}
-
     common = dict(cfg=cfg, site=site, print_date=print_date, base_date=res["base_date"], as_of=res["as_of"],
                   last_run=last_run, scraper_failures=[r for r in latest_log if r["status"] == "failed"],
                   version=cfg["version"], live=print_date >= live_from, live_from=live_from,
@@ -434,7 +402,7 @@ def build(cfg: dict, res: dict) -> None:
     render("index.html", "index.html", cards=cards, commercial=commercial, gov=[c for c in cards if c["gov"]],
            comp=comp_card, comp_changes=comp_changes, tiers_now=tiers_now, n_conf_total=n_conf_total,
            comp_chart=chart_html(comp_pts, "index", "chart-comp"), weights=comp_cfg["weights"],
-           exhibits=exhibits, gaps=gaps, n_obs=len(public_obs),
+           gaps=gaps, n_obs=len(public_obs),
            n_obs_used=sum(1 for o in public_obs if o.active and not o.exclusion and o.series),
            n_obs_excluded=sum(1 for o in public_obs if not o.active),
            years=year_marks(dates), orbits=orbits_svg(4))
