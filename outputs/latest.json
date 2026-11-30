@@ -1,17 +1,17 @@
 {
-  "as_of": "2026-11-28",
-  "print_date": "2026-11-23",
+  "as_of": "2026-11-30",
+  "print_date": "2026-11-30",
   "methodology_version": "0.4.1",
   "composite_base_week": "2023-08-14",
   "composite": {
-    "date": "2026-11-23",
+    "date": "2026-11-30",
     "value": 116.7,
     "real_value": null,
     "status": "ok",
-    "flags": "reweighted",
-    "live_segments": "RS-SSO DED-S DED-M",
-    "segment_status": "RS-SSO:ok RS-MID:insufficient_data DED-S:ok DED-M:ok",
-    "data_label": "reconstructed"
+    "flags": "",
+    "live_segments": "RS-SSO RS-MID DED-S DED-M",
+    "segment_status": "RS-SSO:ok RS-MID:ok DED-S:ok DED-M:ok",
+    "data_label": "live"
   },
   "series": {
     "RS-SSO": {
@@ -20,7 +20,7 @@
       "index_level": 127.3,
       "unit": "USD/kg",
       "status": "ok",
-      "data_label": "reconstructed, tier 3",
+      "data_label": "live, tier 3",
       "tier_pool": "3",
       "n_inputs": 1,
       "n_contributors": 1,
@@ -29,23 +29,27 @@
         "lt4_contributors"
       ],
       "input_ids": [
-        "SPX-RS-SSO-20260101"
+        "SPX-RS-SSO-20261127"
       ],
       "metric": "usd_per_kg_100"
     },
     "RS-MID": {
-      "value": 5500,
+      "value": 7000,
       "real_value": null,
       "index_level": 100.0,
       "unit": "USD/kg",
-      "status": "insufficient_data",
-      "data_label": "reconstructed, tier 3",
+      "status": "ok",
+      "data_label": "live, tier 3",
       "tier_pool": "3",
-      "n_inputs": 0,
-      "n_contributors": 0,
-      "carried_from": "2025-08-04",
-      "flags": [],
-      "input_ids": [],
+      "n_inputs": 1,
+      "n_contributors": 1,
+      "carried_from": null,
+      "flags": [
+        "lt4_contributors"
+      ],
+      "input_ids": [
+        "SPX-RS-MID-20261127"
+      ],
       "metric": "usd_per_kg_100"
     },
     "DED-S": {
@@ -54,7 +58,7 @@
       "index_level": 122.2,
       "unit": "USD",
       "status": "ok",
-      "data_label": "reconstructed, tier 3",
+      "data_label": "live, tier 3",
       "tier_pool": "3",
       "n_inputs": 1,
       "n_contributors": 1,
@@ -73,7 +77,7 @@
       "index_level": 110.4,
       "unit": "USD",
       "status": "ok",
-      "data_label": "reconstructed, tier 3",
+      "data_label": "live, tier 3",
       "tier_pool": "3",
       "n_inputs": 2,
       "n_contributors": 2,
@@ -93,7 +97,7 @@
       "index_level": null,
       "unit": "USD",
       "status": "insufficient_data",
-      "data_label": "reconstructed, tier 1-2",
+      "data_label": "live, tier 1-2",
       "tier_pool": "1-2",
       "n_inputs": 0,
       "n_contributors": 0,
@@ -108,7 +112,7 @@
       "index_level": null,
       "unit": "USD",
       "status": "insufficient_data",
-      "data_label": "reconstructed, tier 1-2",
+      "data_label": "live, tier 1-2",
       "tier_pool": "1-2",
       "n_inputs": 0,
       "n_contributors": 0,

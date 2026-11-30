@@ -809,3 +809,6 @@ launch_tag,date,lv_type,mission,orbpay_kg,launch_code
 2026-261,2026-11-21,Falcon 9,SBST R-6,16000.0,OS
 2026-262,2026-11-22,Falcon 9,NRO Starshield C5,16000.0,OS
 2026-265,2026-11-24,Falcon 9,SBST TH-3,16000.0,OS
+2026-268,2026-11-27,Electron,StriX-13,120.0,OS
+2026-271,2026-11-29,Falcon 9,Cygnus NG-25,12000.0,OS
+2026-272,2026-11-30,Falcon 9,SBST R-7,16000.0,OS
