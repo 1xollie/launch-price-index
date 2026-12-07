@@ -812,3 +812,5 @@ launch_tag,date,lv_type,mission,orbpay_kg,launch_code
 2026-268,2026-11-27,Electron,StriX-13,120.0,OS
 2026-271,2026-11-29,Falcon 9,Cygnus NG-25,12000.0,OS
 2026-272,2026-11-30,Falcon 9,SBST R-7,16000.0,OS
+2026-276,2026-12-04,Falcon 9,MDA CHORUS,2660.0,OS
+2026-277,2026-12-05,Falcon 9,NRO Starshield A10,16000.0,OS

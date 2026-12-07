@@ -1,12 +1,12 @@
 type,series,metric,obs_id,first_week,last_week,detail
 composite_reweighted,HLI-COMP,,,2025-11-10,2026-11-23,55 weeks reweighted across live segments (latest: RS-SSO DED-S DED-M)
-lt4_contributors,RS-SSO,usd_per_kg_100,,2019-08-05,2026-11-30,"383 weeks: fewer than 4 contributors: equal weights, 25% cap cannot bind"
+lt4_contributors,RS-SSO,usd_per_kg_100,,2019-08-05,2026-12-07,"384 weeks: fewer than 4 contributors: equal weights, 25% cap cannot bind"
 stale,RS-MID,usd_per_kg_100,SPX-RS-MID-20230810,2024-08-12,2025-08-04,52 weeks: uses a tier 3/4 price unseen for over 12 months
-lt4_contributors,RS-MID,usd_per_kg_100,,2023-08-14,2026-11-30,"105 weeks: fewer than 4 contributors: equal weights, 25% cap cannot bind"
+lt4_contributors,RS-MID,usd_per_kg_100,,2023-08-14,2026-12-07,"106 weeks: fewer than 4 contributors: equal weights, 25% cap cannot bind"
 stale,DED-S,usd_per_launch,FFA-ALP-20220401 RKL-ELE-20240623,2024-09-23,2026-05-04,51 weeks: uses a tier 3/4 price unseen for over 12 months
-lt4_contributors,DED-S,usd_per_launch,,2022-04-04,2026-11-30,"244 weeks: fewer than 4 contributors: equal weights, 25% cap cannot bind"
+lt4_contributors,DED-S,usd_per_launch,,2022-04-04,2026-12-07,"245 weeks: fewer than 4 contributors: equal weights, 25% cap cannot bind"
 stale,DED-M,usd_per_launch,SPX-F9-20200527 SPX-F9-20220301,2021-11-08,2023-03-27,18 weeks: uses a tier 3/4 price unseen for over 12 months
-lt4_contributors,DED-M,usd_per_launch,,2020-06-01,2026-11-30,"340 weeks: fewer than 4 contributors: equal weights, 25% cap cannot bind"
+lt4_contributors,DED-M,usd_per_launch,,2020-06-01,2026-12-07,"341 weeks: fewer than 4 contributors: equal weights, 25% cap cannot bind"
 low_n,DED-M-GOV,usd_per_launch,,2026-04-13,2026-07-06,13 weeks: printed from fewer than 3 tier 1-2 inputs (no lower tier)
 lt4_contributors,DED-M-GOV,usd_per_launch,,2026-04-13,2026-07-06,"13 weeks: fewer than 4 contributors: equal weights, 25% cap cannot bind"
 low_n,DED-S-GOV,usd_per_launch,,2022-10-03,2025-05-12,26 weeks: printed from fewer than 3 tier 1-2 inputs (no lower tier)

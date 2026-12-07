@@ -412,6 +412,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,RS-SSO,usd_per_kg_100,7000,,127.3,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20260101,7000.0
 2026-11-23,RS-SSO,usd_per_kg_100,7000,,127.3,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20260101,7000.0
 2026-11-30,RS-SSO,usd_per_kg_100,7000,,127.3,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20261127,7000.0
+2026-12-07,RS-SSO,usd_per_kg_100,7000,,127.3,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20261127,7000.0
 2019-01-07,RS-SSO,usd_per_kg_50,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,RS-SSO,usd_per_kg_50,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,RS-SSO,usd_per_kg_50,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -825,6 +826,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,RS-SSO,usd_per_kg_50,7000,,,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20260101,7000.0
 2026-11-23,RS-SSO,usd_per_kg_50,7000,,,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20260101,7000.0
 2026-11-30,RS-SSO,usd_per_kg_50,7000,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20261127,7000.0
+2026-12-07,RS-SSO,usd_per_kg_50,7000,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20261127,7000.0
 2019-01-07,RS-SSO,usd_per_kg_300,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,RS-SSO,usd_per_kg_300,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,RS-SSO,usd_per_kg_300,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -1238,6 +1240,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,RS-SSO,usd_per_kg_300,7000,,,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20260101,7000.0
 2026-11-23,RS-SSO,usd_per_kg_300,7000,,,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20260101,7000.0
 2026-11-30,RS-SSO,usd_per_kg_300,7000,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20261127,7000.0
+2026-12-07,RS-SSO,usd_per_kg_300,7000,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-SSO-20261127,7000.0
 2019-01-07,RS-MID,usd_per_kg_100,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,RS-MID,usd_per_kg_100,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,RS-MID,usd_per_kg_100,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -1651,6 +1654,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,RS-MID,usd_per_kg_100,5500,,100.0,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2025-08-04,,,,5500.0
 2026-11-23,RS-MID,usd_per_kg_100,5500,,100.0,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2025-08-04,,,,5500.0
 2026-11-30,RS-MID,usd_per_kg_100,7000,,100.0,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-MID-20261127,7000.0
+2026-12-07,RS-MID,usd_per_kg_100,7000,,100.0,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-MID-20261127,7000.0
 2019-01-07,RS-MID,usd_per_kg_50,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,RS-MID,usd_per_kg_50,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,RS-MID,usd_per_kg_50,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -2064,6 +2068,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,RS-MID,usd_per_kg_50,5500,,,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2025-08-04,,,,5500.0
 2026-11-23,RS-MID,usd_per_kg_50,5500,,,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2025-08-04,,,,5500.0
 2026-11-30,RS-MID,usd_per_kg_50,7000,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-MID-20261127,7000.0
+2026-12-07,RS-MID,usd_per_kg_50,7000,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-MID-20261127,7000.0
 2019-01-07,RS-MID,usd_per_kg_300,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,RS-MID,usd_per_kg_300,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,RS-MID,usd_per_kg_300,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -2477,6 +2482,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,RS-MID,usd_per_kg_300,5500,,,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2025-08-04,,,,5500.0
 2026-11-23,RS-MID,usd_per_kg_300,5500,,,,USD/kg,insufficient_data,"reconstructed, tier 3",3,3,0,0,,2025-08-04,,,,5500.0
 2026-11-30,RS-MID,usd_per_kg_300,7000,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-MID-20261127,7000.0
+2026-12-07,RS-MID,usd_per_kg_300,7000,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-RS-MID-20261127,7000.0
 2019-01-07,DED-S,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-S,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-S,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -2890,6 +2896,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-S,usd_per_launch,8500000,,122.2,,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
 2026-11-23,DED-S,usd_per_launch,8500000,,122.2,,USD,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
 2026-11-30,DED-S,usd_per_launch,8500000,,122.2,,USD,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
+2026-12-07,DED-S,usd_per_launch,8500000,,122.2,,USD,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,8500000.0
 2019-01-07,DED-S,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-S,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-S,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -3303,6 +3310,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-S,usd_per_kg_capacity,28300,,,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
 2026-11-23,DED-S,usd_per_kg_capacity,28300,,,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
 2026-11-30,DED-S,usd_per_kg_capacity,28300,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
+2026-12-07,DED-S,usd_per_kg_capacity,28300,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,28333.33
 2019-01-07,DED-S,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-S,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-S,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -3716,6 +3724,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-S,usd_per_kg_typical,61600,,,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
 2026-11-23,DED-S,usd_per_kg_typical,61600,,,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
 2026-11-30,DED-S,usd_per_kg_typical,61600,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
+2026-12-07,DED-S,usd_per_kg_typical,61600,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,RKL-ELE-20260507,61594.2
 2019-01-07,DED-M,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-M,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-M,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -4129,6 +4138,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-M,usd_per_launch,72000000,,110.4,,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,SPX-F9-20260224 RKL-NEU-20261109,72000000.0
 2026-11-23,DED-M,usd_per_launch,72000000,,110.4,,USD,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,SPX-F9-20260224 RKL-NEU-20261109,72000000.0
 2026-11-30,DED-M,usd_per_launch,72000000,,110.4,,USD,ok,"live, tier 3",3,3,2,2,lt4_contributors,,,,SPX-F9-20260224 RKL-NEU-20261109,72000000.0
+2026-12-07,DED-M,usd_per_launch,72000000,,110.4,,USD,ok,"live, tier 3",3,3,2,2,lt4_contributors,,,,SPX-F9-20260224 RKL-NEU-20261109,72000000.0
 2019-01-07,DED-M,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-M,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-M,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -4542,6 +4552,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-M,usd_per_kg_capacity,4800,,,,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,SPX-F9-20260224 RKL-NEU-20261109,4806.59
 2026-11-23,DED-M,usd_per_kg_capacity,4800,,,,USD/kg,ok,"reconstructed, tier 3",3,3,2,2,lt4_contributors,,,,SPX-F9-20260224 RKL-NEU-20261109,4806.59
 2026-11-30,DED-M,usd_per_kg_capacity,4800,,,,USD/kg,ok,"live, tier 3",3,3,2,2,lt4_contributors,,,,SPX-F9-20260224 RKL-NEU-20261109,4806.59
+2026-12-07,DED-M,usd_per_kg_capacity,4800,,,,USD/kg,ok,"live, tier 3",3,3,2,2,lt4_contributors,,,,SPX-F9-20260224 RKL-NEU-20261109,4806.59
 2019-01-07,DED-M,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-M,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-M,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -4955,6 +4966,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-M,usd_per_kg_typical,4800,,,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,SPX-F9-20260224,4774.19
 2026-11-23,DED-M,usd_per_kg_typical,4800,,,,USD/kg,ok,"reconstructed, tier 3",3,3,1,1,lt4_contributors,,,,SPX-F9-20260224,4774.19
 2026-11-30,DED-M,usd_per_kg_typical,4800,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-F9-20260224,4774.19
+2026-12-07,DED-M,usd_per_kg_typical,4800,,,,USD/kg,ok,"live, tier 3",3,3,1,1,lt4_contributors,,,,SPX-F9-20260224,4774.19
 2019-01-07,DED-M-GOV,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-M-GOV,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-M-GOV,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -5368,6 +5380,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-M-GOV,usd_per_launch,96000000,,,,USD,insufficient_data,"reconstructed, tier 1-2",1-2,1,0,0,,2026-07-06,,,,95899698.25
 2026-11-23,DED-M-GOV,usd_per_launch,96000000,,,,USD,insufficient_data,"reconstructed, tier 1-2",1-2,1,0,0,,2026-07-06,,,,95899698.25
 2026-11-30,DED-M-GOV,usd_per_launch,96000000,,,,USD,insufficient_data,"live, tier 1-2",1-2,1,0,0,,2026-07-06,,,,95899698.25
+2026-12-07,DED-M-GOV,usd_per_launch,96000000,,,,USD,insufficient_data,"live, tier 1-2",1-2,1,0,0,,2026-07-06,,,,95899698.25
 2019-01-07,DED-M-GOV,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-M-GOV,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-M-GOV,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -5781,6 +5794,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-M-GOV,usd_per_kg_capacity,9300,,,,USD/kg,insufficient_data,"reconstructed, tier 1-2",1-2,1,0,0,,2026-07-06,,,,9310.65
 2026-11-23,DED-M-GOV,usd_per_kg_capacity,9300,,,,USD/kg,insufficient_data,"reconstructed, tier 1-2",1-2,1,0,0,,2026-07-06,,,,9310.65
 2026-11-30,DED-M-GOV,usd_per_kg_capacity,9300,,,,USD/kg,insufficient_data,"live, tier 1-2",1-2,1,0,0,,2026-07-06,,,,9310.65
+2026-12-07,DED-M-GOV,usd_per_kg_capacity,9300,,,,USD/kg,insufficient_data,"live, tier 1-2",1-2,1,0,0,,2026-07-06,,,,9310.65
 2019-01-07,DED-M-GOV,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-M-GOV,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-M-GOV,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -6194,6 +6208,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-M-GOV,usd_per_kg_typical,43900,,,,USD/kg,insufficient_data,"reconstructed, tier 1-2",1-2,1,0,0,,2026-07-06,,,,43910.12
 2026-11-23,DED-M-GOV,usd_per_kg_typical,43900,,,,USD/kg,insufficient_data,"reconstructed, tier 1-2",1-2,1,0,0,,2026-07-06,,,,43910.12
 2026-11-30,DED-M-GOV,usd_per_kg_typical,43900,,,,USD/kg,insufficient_data,"live, tier 1-2",1-2,1,0,0,,2026-07-06,,,,43910.12
+2026-12-07,DED-M-GOV,usd_per_kg_typical,43900,,,,USD/kg,insufficient_data,"live, tier 1-2",1-2,1,0,0,,2026-07-06,,,,43910.12
 2019-01-07,DED-S-GOV,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-S-GOV,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-S-GOV,usd_per_launch,,,,,USD,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -6607,6 +6622,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-S-GOV,usd_per_launch,22000000,,,,USD,insufficient_data,"reconstructed, tier 1-2",1-2,1,0,0,,2025-05-12,,,,21810000.0
 2026-11-23,DED-S-GOV,usd_per_launch,22000000,,,,USD,insufficient_data,"reconstructed, tier 1-2",1-2,1,0,0,,2025-05-12,,,,21810000.0
 2026-11-30,DED-S-GOV,usd_per_launch,22000000,,,,USD,insufficient_data,"live, tier 1-2",1-2,1,0,0,,2025-05-12,,,,21810000.0
+2026-12-07,DED-S-GOV,usd_per_launch,22000000,,,,USD,insufficient_data,"live, tier 1-2",1-2,1,0,0,,2025-05-12,,,,21810000.0
 2019-01-07,DED-S-GOV,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-S-GOV,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-S-GOV,usd_per_kg_capacity,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -7020,6 +7036,7 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-S-GOV,usd_per_kg_capacity,21200,,,,USD/kg,insufficient_data,"reconstructed, tier 1-2",1-2,1,0,0,,2025-05-12,,,,21174.76
 2026-11-23,DED-S-GOV,usd_per_kg_capacity,21200,,,,USD/kg,insufficient_data,"reconstructed, tier 1-2",1-2,1,0,0,,2025-05-12,,,,21174.76
 2026-11-30,DED-S-GOV,usd_per_kg_capacity,21200,,,,USD/kg,insufficient_data,"live, tier 1-2",1-2,1,0,0,,2025-05-12,,,,21174.76
+2026-12-07,DED-S-GOV,usd_per_kg_capacity,21200,,,,USD/kg,insufficient_data,"live, tier 1-2",1-2,1,0,0,,2025-05-12,,,,21174.76
 2019-01-07,DED-S-GOV,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-14,DED-S-GOV,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2019-01-21,DED-S-GOV,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
@@ -7433,3 +7450,4 @@ date,series,metric,value,real_value,index_level,real_index_level,unit,status,dat
 2026-11-16,DED-S-GOV,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2026-11-23,DED-S-GOV,usd_per_kg_typical,,,,,USD/kg,insufficient_data,reconstructed,,,0,0,,,,,,
 2026-11-30,DED-S-GOV,usd_per_kg_typical,,,,,USD/kg,insufficient_data,live,,,0,0,,,,,,
+2026-12-07,DED-S-GOV,usd_per_kg_typical,,,,,USD/kg,insufficient_data,live,,,0,0,,,,,,

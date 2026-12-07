@@ -412,3 +412,4 @@ date,value,real_value,status,flags,live_segments,data_label,segment_status
 2026-11-16,116.7,,ok,reweighted,RS-SSO DED-S DED-M,reconstructed,RS-SSO:ok RS-MID:insufficient_data DED-S:ok DED-M:ok
 2026-11-23,116.7,,ok,reweighted,RS-SSO DED-S DED-M,reconstructed,RS-SSO:ok RS-MID:insufficient_data DED-S:ok DED-M:ok
 2026-11-30,116.7,,ok,,RS-SSO RS-MID DED-S DED-M,live,RS-SSO:ok RS-MID:ok DED-S:ok DED-M:ok
+2026-12-07,116.7,,ok,,RS-SSO RS-MID DED-S DED-M,live,RS-SSO:ok RS-MID:ok DED-S:ok DED-M:ok
