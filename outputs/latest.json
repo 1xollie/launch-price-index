@@ -1,10 +1,10 @@
 {
-  "as_of": "2026-12-07",
-  "print_date": "2026-12-07",
+  "as_of": "2026-12-15",
+  "print_date": "2026-12-14",
   "methodology_version": "0.4.1",
   "composite_base_week": "2023-08-14",
   "composite": {
-    "date": "2026-12-07",
+    "date": "2026-12-14",
     "value": 116.7,
     "real_value": null,
     "status": "ok",
